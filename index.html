@@ -5,44 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>VPN Monitoring App</title>
 
+  <!-- ការកំណត់សម្រាប់ iPhone (iOS) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="VPN App">
   <link rel="apple-touch-icon" href="icon.png">
 
+  <!-- ការកំណត់សម្រាប់ Android / PWA -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0f766e">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon.png">
 
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --shell-bg: #f1f5f9; }
-    @media (prefers-color-scheme: dark) { :root { --shell-bg: #0b1120; } }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--shell-bg);
+      background: #f1f5f9;
     }
-
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background: #0b1120;
+      }
+    }
     iframe {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+      inset: 0;
       width: 100%;
-      height: calc(100dvh + env(safe-area-inset-bottom, 0px));
+      height: 100%;
       border: none;
       display: block;
-      background: var(--shell-bg);
+      background: #f1f5f9;
+    }
+    @media (prefers-color-scheme: dark) {
+      iframe {
+        background: #0b1120;
+      }
     }
   </style>
 </head>
 <body>
+  <!-- ជំនួសលីងខាងក្រោមដោយលីង /exec របស់ Google Apps Script បង -->
   <iframe
     src="https://script.google.com/macros/s/AKfycbyC6joXUyVjpdEJrs-IsHkx_1fcBl71ybhceNK17Eh-CE4Zb79xB-DRrtjPqA_WLmLE/exec"
     allow="clipboard-read; clipboard-write"
