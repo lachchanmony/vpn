@@ -3,47 +3,228 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>VPN Monitoring App</title>
+  <title>ប្រព័ន្ធរបាយការណ៍ប្រើប្រាស់ VPN</title>
 
-  <!-- ការកំណត់សម្រាប់ iPhone (iOS) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="VPN App">
-  <link rel="apple-touch-icon" href="icon.png">
-
-  <!-- ការកំណត់សម្រាប់ Android / PWA -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0b1120">
+  <meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-v2.png">
+  <link rel="icon" type="image/png" href="icon-v2.png">
+
+  <script>
+    if (window.navigator.standalone === true) {
+      document.documentElement.classList.add("ios-standalone");
+    }
+  </script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
-      height: 100svh;
-      height: 100dvh;
+      height: 100%;
       overflow: hidden;
-      background: #0b1120;
+      overscroll-behavior: none;
+      background: #f1f5f9;
+      font-family: system-ui, -apple-system, sans-serif;
     }
-    iframe {
+    iframe#appFrame {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       width: 100%;
-      height: 100svh;
-      height: 100dvh;
+      height: 100%;
       border: none;
       display: block;
-      background: #0b1120;
+      background: #f1f5f9;
+    }
+
+    /* កែ iOS Home Screen PWA ឱ្យលាតពេញដល់គែមលើ-ក្រោម */
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      html, body, iframe#appFrame {
+        height: 100vh;
+        height: 100lvh;
+        min-height: 100lvh;
+      }
+    }
+    html.ios-standalone,
+    html.ios-standalone body,
+    html.ios-standalone iframe#appFrame {
+      height: 100vh;
+      height: 100lvh;
+      min-height: 100lvh;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html, body, iframe#appFrame {
+        background: #0b1120;
+      }
     }
   </style>
 </head>
 <body>
-  <!-- ជំនួសលីងខាងក្រោមដោយលីង /exec របស់ Google Apps Script បង -->
   <iframe
-    src="https://script.google.com/macros/s/AKfycbyC6joXUyVjpdEJrs-IsHkx_1fcBl71ybhceNK17Eh-CE4Zb79xB-DRrtjPqA_WLmLE/exec"
+    id="appFrame"
     allow="clipboard-read; clipboard-write"
     allowfullscreen>
   </iframe>
+
+  <script>
+    (function () {
+      var GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbyC6joXUyVjpdEJrs-IsHkx_1fcBl71ybhceNK17Eh-CE4Zb79xB-DRrtjPqA_WLmLE/exec";
+      var WORKER_LOGIN_URL = "https://cool-sun-a3fe.lachchanmony.workers.dev/";
+      var TOKEN_KEY = "mikrotik_vpn_session_token";
+      var VIEW_KEY = "vpn_view_mode";
+      var reloadTimer = null;
+
+      function getSavedToken() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var qToken = (params.get("token") || "").trim();
+          if (qToken) {
+            try { localStorage.setItem(TOKEN_KEY, qToken); } catch (e) {}
+            try { sessionStorage.setItem(TOKEN_KEY, qToken); } catch (e) {}
+            return qToken;
+          }
+        } catch (e) {}
+        try {
+          var t = localStorage.getItem(TOKEN_KEY) || "";
+          if (t) return t;
+        } catch (e) {}
+        try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+      }
+
+      function saveToken(token) {
+        if (!token) return;
+        try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+        try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+      }
+
+      function clearSavedToken() {
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+      }
+
+      function resolveView() {
+        var params = new URLSearchParams(window.location.search);
+        var qView = (params.get("view") || "").trim().toLowerCase();
+        if (qView === "desktop" || qView === "mobile") {
+          try { localStorage.setItem(VIEW_KEY, qView); } catch (e) {}
+          return qView;
+        }
+        try {
+          var savedView = (localStorage.getItem(VIEW_KEY) || "").trim().toLowerCase();
+          if (savedView === "desktop" || savedView === "mobile") return savedView;
+        } catch (e) {}
+        return window.innerWidth <= 768 ? "mobile" : "desktop";
+      }
+
+      function buildLoginUrl(view) {
+        try {
+          var u = new URL(WORKER_LOGIN_URL);
+          u.searchParams.set("view", view);
+          u.searchParams.set("logout", "1");
+          u.searchParams.set("_t", String(Date.now()));
+          return u.toString();
+        } catch (e) {
+          var sep = WORKER_LOGIN_URL.indexOf("?") === -1 ? "?" : "&";
+          return WORKER_LOGIN_URL + sep + "view=" + encodeURIComponent(view) + "&logout=1&_t=" + Date.now();
+        }
+      }
+
+      function applyView(view, tokenOverride, forceLogoutReload) {
+        var frame = document.getElementById("appFrame");
+        var token = forceLogoutReload ? "" : (tokenOverride || getSavedToken());
+
+        document.title = view === "mobile"
+          ? "VPN Mobile"
+          : "ប្រព័ន្ធរបាយការណ៍ប្រើប្រាស់ VPN";
+
+        if (!frame) return;
+
+        if (reloadTimer) {
+          clearTimeout(reloadTimer);
+          reloadTimer = null;
+        }
+
+        if (forceLogoutReload) {
+          var loginUrl = buildLoginUrl(view);
+          frame.src = "about:blank";
+          reloadTimer = setTimeout(function () {
+            frame.src = loginUrl;
+          }, 80);
+          return;
+        }
+
+        var url = new URL(GAS_EXEC_URL);
+        url.searchParams.set("view", view);
+        if (token) {
+          url.searchParams.set("token", token);
+        }
+
+        frame.onload = function () {
+          if (token && frame.contentWindow) {
+            try {
+              frame.contentWindow.postMessage({
+                type: "VPN_INIT_TOKEN",
+                token: token,
+                view: view
+              }, "*");
+            } catch (e) {}
+          }
+        };
+
+        frame.src = url.toString();
+      }
+
+      window.setViewMode = function (view) {
+        var normalized = view === "mobile" ? "mobile" : "desktop";
+        try { localStorage.setItem(VIEW_KEY, normalized); } catch (e) {}
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.set("view", normalized);
+          window.history.replaceState({}, "", url.toString());
+        } catch (e) {}
+        applyView(normalized);
+      };
+
+      window.addEventListener("message", function (event) {
+        var data = event && event.data;
+        if (!data || typeof data !== "object") return;
+
+        if (data.type === "VPN_SAVE_TOKEN" && data.token) {
+          saveToken(data.token);
+          var nextView = (data.view === "mobile" || data.view === "desktop")
+            ? data.view
+            : resolveView();
+          try { localStorage.setItem(VIEW_KEY, nextView); } catch (e) {}
+          applyView(nextView, data.token, false);
+        } else if (data.type === "VPN_CLEAR_TOKEN") {
+          clearSavedToken();
+        } else if (data.type === "VPN_LOGOUT_REDIRECT") {
+          clearSavedToken();
+          var logoutView = (data.view === "mobile" || data.view === "desktop")
+            ? data.view
+            : resolveView();
+          try { localStorage.setItem(VIEW_KEY, logoutView); } catch (e) {}
+          try {
+            var curUrl = new URL(window.location.href);
+            curUrl.searchParams.set("view", logoutView);
+            curUrl.searchParams.delete("token");
+            window.history.replaceState({}, "", curUrl.toString());
+          } catch (e) {}
+          applyView(logoutView, "", true);
+        }
+      });
+
+      applyView(resolveView());
+    })();
+  </script>
 </body>
 </html>
