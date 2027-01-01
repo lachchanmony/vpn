@@ -34,33 +34,6 @@
       display: block;
       background: #f0fdfa;
     }
-    .view-switcher {
-      position: fixed;
-      right: 12px;
-      bottom: 12px;
-      z-index: 99999;
-      display: inline-flex;
-      gap: 4px;
-      padding: 4px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(6px);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-    }
-    .view-switcher button {
-      border: none;
-      background: transparent;
-      color: #e2e8f0;
-      font-size: 12px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .view-switcher button.active {
-      background: #0f766e;
-      color: #ffffff;
-      font-weight: 600;
-    }
   </style>
 </head>
 <body>
@@ -70,49 +43,61 @@
     allowfullscreen>
   </iframe>
 
-  <div class="view-switcher" aria-label="Switch view">
-    <button type="button" id="btnDesktop" onclick="setViewMode('desktop')">Desktop</button>
-    <button type="button" id="btnMobile" onclick="setViewMode('mobile')">Mobile</button>
-  </div>
-
   <script>
     (function () {
       var GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbyC6joXUyVjpdEJrs-IsHkx_1fcBl71ybhceNK17Eh-CE4Zb79xB-DRrtjPqA_WLmLE/exec";
+      var TOKEN_KEY = "mikrotik_vpn_session_token";
+      var VIEW_KEY = "vpn_view_mode";
+
+      function getSavedToken() {
+        try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+      }
 
       function resolveView() {
         var params = new URLSearchParams(window.location.search);
         var qView = (params.get("view") || "").trim().toLowerCase();
         if (qView === "desktop" || qView === "mobile") {
+          try { localStorage.setItem(VIEW_KEY, qView); } catch (e) {}
           return qView;
         }
+        try {
+          var savedView = (localStorage.getItem(VIEW_KEY) || "").trim().toLowerCase();
+          if (savedView === "desktop" || savedView === "mobile") return savedView;
+        } catch (e) {}
         return window.innerWidth <= 768 ? "mobile" : "desktop";
       }
 
-      function applyView(view) {
+      function applyView(view, tokenOverride) {
         var frame = document.getElementById("appFrame");
-        var btnDesktop = document.getElementById("btnDesktop");
-        var btnMobile = document.getElementById("btnMobile");
+        var token = tokenOverride || getSavedToken();
 
         document.title = view === "mobile"
           ? "VPN Mobile"
           : "ប្រព័ន្ធរបាយការណ៍ប្រើប្រាស់ VPN";
 
-        if (btnDesktop) btnDesktop.classList.toggle("active", view === "desktop");
-        if (btnMobile) btnMobile.classList.toggle("active", view === "mobile");
-
         if (frame) {
-          var sep = GAS_EXEC_URL.indexOf("?") === -1 ? "?" : "&";
-          frame.src = GAS_EXEC_URL + sep + "view=" + encodeURIComponent(view);
+          var url = new URL(GAS_EXEC_URL);
+          url.searchParams.set("view", view);
+          if (token) {
+            url.searchParams.set("token", token);
+          }
+          frame.src = url.toString();
         }
       }
 
-      window.setViewMode = function (view) {
-        var normalized = view === "mobile" ? "mobile" : "desktop";
-        var url = new URL(window.location.href);
-        url.searchParams.set("view", normalized);
-        window.history.replaceState({}, "", url.toString());
-        applyView(normalized);
-      };
+      window.addEventListener("message", function (event) {
+        if (!event.data || typeof event.data !== "object") return;
+        if (event.data.type === "VPN_SAVE_TOKEN" && event.data.token) {
+          try { localStorage.setItem(TOKEN_KEY, event.data.token); } catch (e) {}
+          var nextView = event.data.view === "mobile" || event.data.view === "desktop"
+            ? event.data.view
+            : resolveView();
+          try { localStorage.setItem(VIEW_KEY, nextView); } catch (e) {}
+          applyView(nextView, event.data.token);
+        } else if (event.data.type === "VPN_CLEAR_TOKEN") {
+          try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        }
+      });
 
       applyView(resolveView());
     })();
