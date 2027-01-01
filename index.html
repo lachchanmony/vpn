@@ -69,23 +69,75 @@
     allow="clipboard-read; clipboard-write"
     allowfullscreen>
   </iframe>
+
   <script>
     (function () {
       var GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbyC6joXUyVjpdEJrs-IsHkx_1fcBl71ybhceNK17Eh-CE4Zb79xB-DRrtjPqA_WLmLE/exec";
+      var WORKER_LOGIN_URL = "https://cool-sun-a3fe.lachchanmony.workers.dev/";
+      var TOKEN_KEY = "mikrotik_vpn_session_token";
+      var VIEW_KEY = "vpn_view_mode";
+      var reloadTimer = null;
+
+      function getSavedToken() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var qToken = (params.get("token") || "").trim();
+          if (qToken) {
+            try { localStorage.setItem(TOKEN_KEY, qToken); } catch (e) {}
+            try { sessionStorage.setItem(TOKEN_KEY, qToken); } catch (e) {}
+            return qToken;
+          }
+        } catch (e) {}
+        try {
+          var t = localStorage.getItem(TOKEN_KEY) || "";
+          if (t) return t;
+        } catch (e) {}
+        try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+      }
+
+      function saveToken(token) {
+        if (!token) return;
+        try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+        try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+      }
+
+      function clearSavedToken() {
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+      }
 
       function resolveView() {
         var params = new URLSearchParams(window.location.search);
         var qView = (params.get("view") || "").trim().toLowerCase();
         if (qView === "desktop" || qView === "mobile") {
+          try { localStorage.setItem(VIEW_KEY, qView); } catch (e) {}
           return qView;
         }
+        try {
+          var savedView = (localStorage.getItem(VIEW_KEY) || "").trim().toLowerCase();
+          if (savedView === "desktop" || savedView === "mobile") return savedView;
+        } catch (e) {}
         return window.innerWidth <= 768 ? "mobile" : "desktop";
       }
 
-      function applyView(view) {
+      function buildLoginUrl(view) {
+        try {
+          var u = new URL(WORKER_LOGIN_URL);
+          u.searchParams.set("view", view);
+          u.searchParams.set("logout", "1");
+          u.searchParams.set("_t", String(Date.now()));
+          return u.toString();
+        } catch (e) {
+          var sep = WORKER_LOGIN_URL.indexOf("?") === -1 ? "?" : "&";
+          return WORKER_LOGIN_URL + sep + "view=" + encodeURIComponent(view) + "&logout=1&_t=" + Date.now();
+        }
+      }
+
+      function applyView(view, tokenOverride, forceLogoutReload) {
         var frame = document.getElementById("appFrame");
         var btnDesktop = document.getElementById("btnDesktop");
         var btnMobile = document.getElementById("btnMobile");
+        var token = forceLogoutReload ? "" : (tokenOverride || getSavedToken());
 
         document.title = view === "mobile"
           ? "VPN Mobile"
@@ -94,19 +146,78 @@
         if (btnDesktop) btnDesktop.classList.toggle("active", view === "desktop");
         if (btnMobile) btnMobile.classList.toggle("active", view === "mobile");
 
-        if (frame) {
-          var sep = GAS_EXEC_URL.indexOf("?") === -1 ? "?" : "&";
-          frame.src = GAS_EXEC_URL + sep + "view=" + encodeURIComponent(view);
+        if (!frame) return;
+
+        if (reloadTimer) {
+          clearTimeout(reloadTimer);
+          reloadTimer = null;
         }
+
+        if (forceLogoutReload) {
+          var loginUrl = buildLoginUrl(view);
+          frame.src = "about:blank";
+          reloadTimer = setTimeout(function () {
+            frame.src = loginUrl;
+          }, 80);
+          return;
+        }
+
+        var url = new URL(GAS_EXEC_URL);
+        url.searchParams.set("view", view);
+        if (token) {
+          url.searchParams.set("token", token);
+        }
+
+        frame.onload = function () {
+          if (token && frame.contentWindow) {
+            try {
+              frame.contentWindow.postMessage({
+                type: "VPN_INIT_TOKEN",
+                token: token,
+                view: view
+              }, "*");
+            } catch (e) {}
+          }
+        };
+
+        frame.src = url.toString();
       }
 
       window.setViewMode = function (view) {
         var normalized = view === "mobile" ? "mobile" : "desktop";
+        try { localStorage.setItem(VIEW_KEY, normalized); } catch (e) {}
         var url = new URL(window.location.href);
         url.searchParams.set("view", normalized);
         window.history.replaceState({}, "", url.toString());
         applyView(normalized);
       };
+
+      window.addEventListener("message", function (event) {
+        var data = event && event.data;
+        if (!data || typeof data !== "object") return;
+
+        if (data.type === "VPN_SAVE_TOKEN" && data.token) {
+          saveToken(data.token);
+          var nextView = (data.view === "mobile" || data.view === "desktop")
+            ? data.view
+            : resolveView();
+          try { localStorage.setItem(VIEW_KEY, nextView); } catch (e) {}
+          applyView(nextView, data.token, false);
+        } else if (data.type === "VPN_CLEAR_TOKEN") {
+          clearSavedToken();
+        } else if (data.type === "VPN_LOGOUT_REDIRECT") {
+          clearSavedToken();
+          var logoutView = (data.view === "mobile" || data.view === "desktop")
+            ? data.view
+            : resolveView();
+          try { localStorage.setItem(VIEW_KEY, logoutView); } catch (e) {}
+          var curUrl = new URL(window.location.href);
+          curUrl.searchParams.set("view", logoutView);
+          curUrl.searchParams.delete("token");
+          try { window.history.replaceState({}, "", curUrl.toString()); } catch (e) {}
+          applyView(logoutView, "", true);
+        }
+      });
 
       applyView(resolveView());
     })();
