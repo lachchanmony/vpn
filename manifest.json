@@ -2,9 +2,10 @@
   "name": "VPN Monitoring App",
   "short_name": "VPN App",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0b1120",
-  "theme_color": "#0f766e",
+  "theme_color": "#0b1120",
   "icons": [
     {
       "src": "icon.png",
