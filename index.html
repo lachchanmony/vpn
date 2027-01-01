@@ -3,24 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>ប្រព័ន្ធរបាយការណ៍ប្រើប្រាស់ VPN</title>
+  <title>VPN Monitoring App</title>
 
+  <!-- ការកំណត់សម្រាប់ iPhone (iOS) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="VPN App">
+  <link rel="apple-touch-icon" href="icon.png">
+
+  <!-- ការកំណត់សម្រាប់ Android / PWA -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
-
+  <meta name="theme-color" content="#0f766e">
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" sizes="180x180" href="icon-v2.png">
-  <link rel="icon" type="image/png" href="icon-v2.png">
-
-  <script>
-    if (window.navigator.standalone === true) {
-      document.documentElement.classList.add("ios-standalone");
-    }
-  </script>
+  <link rel="icon" type="image/png" href="icon.png">
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,207 +23,24 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      overscroll-behavior: none;
-      background: #f1f5f9;
-      font-family: system-ui, -apple-system, sans-serif;
+      background: #0b1120;
     }
-    iframe#appFrame {
+    iframe {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       border: none;
       display: block;
-      background: #f1f5f9;
-    }
-
-    /* ឱ្យ iPhone Home Screen App លាតពេញដល់គែមលើ-ក្រោម */
-    @media (display-mode: standalone), (display-mode: fullscreen) {
-      html, body, iframe#appFrame {
-        height: 100vh;
-        height: 100lvh;
-        min-height: 100lvh;
-      }
-    }
-    html.ios-standalone,
-    html.ios-standalone body,
-    html.ios-standalone iframe#appFrame {
-      height: 100vh;
-      height: 100lvh;
-      min-height: 100lvh;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      html, body, iframe#appFrame {
-        background: #0b1120;
-      }
     }
   </style>
 </head>
 <body>
+  <!-- ជំនួសលីងខាងក្រោមដោយលីង /exec របស់ Google Apps Script បង -->
   <iframe
-    id="appFrame"
+    src="https://script.google.com/macros/s/AKfycbyC6joXUyVjpdEJrs-IsHkx_1fcBl71ybhceNK17Eh-CE4Zb79xB-DRrtjPqA_WLmLE/exec"
     allow="clipboard-read; clipboard-write"
     allowfullscreen>
   </iframe>
-
-  <script>
-    (function () {
-      var GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbyC6joXUyVjpdEJrs-IsHkx_1fcBl71ybhceNK17Eh-CE4Zb79xB-DRrtjPqA_WLmLE/exec";
-      var TOKEN_KEY = "mikrotik_vpn_session_token";
-      var VIEW_KEY = "vpn_view_mode";
-      var reloadTimer = null;
-      var currentLoadedView = "";
-
-      function getSavedToken() {
-        try {
-          var params = new URLSearchParams(window.location.search);
-          var qToken = (params.get("token") || "").trim();
-          if (qToken) {
-            saveToken(qToken);
-            return qToken;
-          }
-        } catch (e) {}
-        try {
-          var t = localStorage.getItem(TOKEN_KEY) || "";
-          if (t) return t;
-        } catch (e) {}
-        try {
-          return sessionStorage.getItem(TOKEN_KEY) || "";
-        } catch (e) {
-          return "";
-        }
-      }
-
-      function saveToken(token) {
-        if (!token) return;
-        try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
-        try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
-      }
-
-      function clearSavedToken() {
-        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-        try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
-      }
-
-      function resolveView() {
-        try {
-          var params = new URLSearchParams(window.location.search);
-          var qView = (params.get("view") || "").trim().toLowerCase();
-          if (qView === "desktop" || qView === "mobile") {
-            try { localStorage.setItem(VIEW_KEY, qView); } catch (e) {}
-            return qView;
-          }
-        } catch (e) {}
-        try {
-          var savedView = (localStorage.getItem(VIEW_KEY) || "").trim().toLowerCase();
-          if (savedView === "desktop" || savedView === "mobile") return savedView;
-        } catch (e) {}
-        return window.innerWidth <= 768 ? "mobile" : "desktop";
-      }
-
-      function buildGasUrl(view, token, forceLogout) {
-        var url = new URL(GAS_EXEC_URL);
-        url.searchParams.set("view", view);
-        if (token) {
-          url.searchParams.set("token", token);
-        }
-        if (forceLogout) {
-          url.searchParams.set("logout", "1");
-        }
-        url.searchParams.set("_t", String(Date.now()));
-        return url.toString();
-      }
-
-      function applyView(view, tokenOverride, forceLogoutReload) {
-        var frame = document.getElementById("appFrame");
-        if (!frame) return;
-
-        var token = forceLogoutReload ? "" : (tokenOverride || getSavedToken());
-
-        if (reloadTimer) {
-          clearTimeout(reloadTimer);
-          reloadTimer = null;
-        }
-
-        // គ្មាន Token ឬទើប Logout -> បើក Index.html (view=desktop) ដែលមានផ្ទាំង Login
-        if (forceLogoutReload || !token) {
-          currentLoadedView = "desktop";
-          document.title = "ប្រព័ន្ធរបាយការណ៍ប្រើប្រាស់ VPN";
-          frame.onload = null;
-
-          var loginUrl = buildGasUrl("desktop", "", Boolean(forceLogoutReload));
-          if (forceLogoutReload) {
-            frame.src = "about:blank";
-            reloadTimer = setTimeout(function () {
-              frame.src = loginUrl;
-            }, 80);
-          } else {
-            frame.src = loginUrl;
-          }
-          return;
-        }
-
-        var targetView = (view === "mobile" || view === "desktop") ? view : "desktop";
-        currentLoadedView = targetView;
-        document.title = targetView === "mobile"
-          ? "VPN Mobile"
-          : "ប្រព័ន្ធរបាយការណ៍ប្រើប្រាស់ VPN";
-
-        var targetUrl = buildGasUrl(targetView, token, false);
-
-        frame.onload = function () {
-          if (token && frame.contentWindow) {
-            try {
-              frame.contentWindow.postMessage({
-                type: "VPN_INIT_TOKEN",
-                token: token,
-                view: targetView
-              }, "*");
-            } catch (e) {}
-          }
-        };
-
-        frame.src = targetUrl;
-      }
-
-      window.addEventListener("message", function (event) {
-        var data = event && event.data;
-        if (!data || typeof data !== "object") return;
-
-        if (data.type === "VPN_SAVE_TOKEN" && data.token) {
-          saveToken(data.token);
-          var nextView = (data.view === "mobile" || data.view === "desktop")
-            ? data.view
-            : resolveView();
-          try { localStorage.setItem(VIEW_KEY, nextView); } catch (e) {}
-
-          if (currentLoadedView !== nextView) {
-            applyView(nextView, data.token, false);
-          }
-        } else if (data.type === "VPN_CLEAR_TOKEN") {
-          clearSavedToken();
-        } else if (data.type === "VPN_LOGOUT_REDIRECT") {
-          clearSavedToken();
-          var logoutView = (data.view === "mobile" || data.view === "desktop")
-            ? data.view
-            : resolveView();
-          try { localStorage.setItem(VIEW_KEY, logoutView); } catch (e) {}
-          try {
-            var curUrl = new URL(window.location.href);
-            curUrl.searchParams.set("view", logoutView);
-            curUrl.searchParams.delete("token");
-            window.history.replaceState({}, "", curUrl.toString());
-          } catch (e) {}
-          applyView("desktop", "", true);
-        }
-      });
-
-      applyView(resolveView(), "", false);
-    })();
-  </script>
 </body>
 </html>
