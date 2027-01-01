@@ -45,7 +45,7 @@
       background: #f1f5f9;
     }
 
-    /* កែ iOS Home Screen PWA ឱ្យលាតពេញដល់គែមលើ-ក្រោម */
+    /* ឱ្យ iOS Home Screen App លាតពេញដល់គែមលើ-ក្រោម */
     @media (display-mode: standalone), (display-mode: fullscreen) {
       html, body, iframe#appFrame {
         height: 100vh;
@@ -97,7 +97,11 @@
           var t = localStorage.getItem(TOKEN_KEY) || "";
           if (t) return t;
         } catch (e) {}
-        try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+        try {
+          return sessionStorage.getItem(TOKEN_KEY) || "";
+        } catch (e) {
+          return "";
+        }
       }
 
       function saveToken(token) {
@@ -112,12 +116,14 @@
       }
 
       function resolveView() {
-        var params = new URLSearchParams(window.location.search);
-        var qView = (params.get("view") || "").trim().toLowerCase();
-        if (qView === "desktop" || qView === "mobile") {
-          try { localStorage.setItem(VIEW_KEY, qView); } catch (e) {}
-          return qView;
-        }
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var qView = (params.get("view") || "").trim().toLowerCase();
+          if (qView === "desktop" || qView === "mobile") {
+            try { localStorage.setItem(VIEW_KEY, qView); } catch (e) {}
+            return qView;
+          }
+        } catch (e) {}
         try {
           var savedView = (localStorage.getItem(VIEW_KEY) || "").trim().toLowerCase();
           if (savedView === "desktop" || savedView === "mobile") return savedView;
@@ -153,20 +159,24 @@
           reloadTimer = null;
         }
 
-        if (forceLogoutReload) {
+        // បើមិនទាន់មាន token ឬទើប Logout -> បើកផ្ទាំង Login របស់ Worker
+        if (forceLogoutReload || !token) {
+          frame.onload = null;
           var loginUrl = buildLoginUrl(view);
-          frame.src = "about:blank";
-          reloadTimer = setTimeout(function () {
+          if (forceLogoutReload) {
+            frame.src = "about:blank";
+            reloadTimer = setTimeout(function () {
+              frame.src = loginUrl;
+            }, 80);
+          } else {
             frame.src = loginUrl;
-          }, 80);
+          }
           return;
         }
 
         var url = new URL(GAS_EXEC_URL);
         url.searchParams.set("view", view);
-        if (token) {
-          url.searchParams.set("token", token);
-        }
+        url.searchParams.set("token", token);
 
         frame.onload = function () {
           if (token && frame.contentWindow) {
