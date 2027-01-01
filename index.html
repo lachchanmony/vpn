@@ -96,6 +96,13 @@
           applyView(nextView, event.data.token);
         } else if (event.data.type === "VPN_CLEAR_TOKEN") {
           try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        } else if (event.data.type === "VPN_LOGOUT_REDIRECT") {
+          try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+          var logoutView = event.data.view === "mobile" || event.data.view === "desktop"
+            ? event.data.view
+            : resolveView();
+          try { localStorage.setItem(VIEW_KEY, logoutView); } catch (e) {}
+          applyView(logoutView, "");
         }
       });
 
