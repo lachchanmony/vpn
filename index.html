@@ -64,7 +64,7 @@
   </style>
 </head>
 <body>
-<iframe
+  <iframe
     id="appFrame"
     allow="clipboard-read; clipboard-write"
     allowfullscreen>
@@ -75,9 +75,15 @@
       var GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbyC6joXUyVjpdEJrs-IsHkx_1fcBl71ybhceNK17Eh-CE4Zb79xB-DRrtjPqA_WLmLE/exec";
       var TOKEN_KEY = "mikrotik_vpn_session_token";
       var VIEW_KEY = "vpn_view_mode";
+      var reloadTimer = null;
 
       function getSavedToken() {
         try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+      }
+
+      function clearSavedToken() {
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
       }
 
       function resolveView() {
@@ -114,9 +120,23 @@
             url.searchParams.set("token", token);
           }
           if (forceLogoutReload) {
+            url.searchParams.set("logout", "1");
             url.searchParams.set("_logout", String(Date.now()));
           }
-          frame.src = url.toString();
+
+          if (reloadTimer) {
+            clearTimeout(reloadTimer);
+            reloadTimer = null;
+          }
+
+          if (forceLogoutReload) {
+            frame.src = "about:blank";
+            reloadTimer = setTimeout(function () {
+              frame.src = url.toString();
+            }, 80);
+          } else {
+            frame.src = url.toString();
+          }
         }
       }
 
@@ -135,15 +155,16 @@
 
         if (data.type === "VPN_SAVE_TOKEN" && data.token) {
           try { localStorage.setItem(TOKEN_KEY, data.token); } catch (e) {}
+          try { sessionStorage.setItem(TOKEN_KEY, data.token); } catch (e) {}
           var nextView = (data.view === "mobile" || data.view === "desktop")
             ? data.view
             : resolveView();
           try { localStorage.setItem(VIEW_KEY, nextView); } catch (e) {}
           applyView(nextView, data.token, false);
         } else if (data.type === "VPN_CLEAR_TOKEN") {
-          try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+          clearSavedToken();
         } else if (data.type === "VPN_LOGOUT_REDIRECT") {
-          try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+          clearSavedToken();
           var logoutView = (data.view === "mobile" || data.view === "desktop")
             ? data.view
             : resolveView();
