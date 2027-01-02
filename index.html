@@ -802,9 +802,31 @@
     }
     function toggleTheme() { const next = document.body.classList.contains("dark") ? "light" : "dark"; localStorage.setItem(THEME_KEY, next); applyTheme(next); }
 
+    function getSeenAlertsKey() {
+      const userObj = JSON.parse(localStorage.getItem(USER_KEY) || "{}");
+      const u = (userObj.username || "guest").toLowerCase().trim();
+      return `${SEEN_ALERTS_KEY}_${u}`;
+    }
+
     function updateAlertBadge(total) {
-      const seen = parseInt(localStorage.getItem(SEEN_ALERTS_KEY) || "0", 10);
-      const unread = Math.max(0, total - seen);
+      const key = getSeenAlertsKey();
+      const safeTotal = Math.max(0, parseInt(total || 0, 10) || 0);
+      const rawSeen = localStorage.getItem(key);
+
+      // Device ថ្មីចូលលើកដំបូង៖ កំណត់ baseline ស្មើចំនួនបច្ចុប្បន្ន (មិនបង្ហាញលេខចាស់)
+      if (rawSeen === null) {
+        localStorage.setItem(key, String(safeTotal));
+      }
+
+      let seen = parseInt(localStorage.getItem(key) || "0", 10);
+      if (Number.isNaN(seen)) seen = safeTotal;
+
+      if (safeTotal < seen) {
+        seen = safeTotal;
+        localStorage.setItem(key, String(seen));
+      }
+
+      const unread = Math.max(0, safeTotal - seen);
       const dot = document.getElementById("nav-alert-dot");
       const db = document.getElementById("drawer-alert-badge");
       if (unread > 0) {
@@ -813,7 +835,11 @@
         db.textContent = txt; db.style.display = "inline-block";
       } else { dot.style.display = "none"; db.style.display = "none"; }
     }
-    function markAlertsRead() { const total = alertsData.totalCount || 0; localStorage.setItem(SEEN_ALERTS_KEY, String(total)); updateAlertBadge(total); }
+    function markAlertsRead() {
+      const total = Math.max(0, parseInt(alertsData.totalCount || 0, 10) || 0);
+      localStorage.setItem(getSeenAlertsKey(), String(total));
+      updateAlertBadge(total);
+    }
 
     const isMobile = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     if (isMobile) { document.getElementById("mobile-app").style.display = "block"; initMobileSession(); }
