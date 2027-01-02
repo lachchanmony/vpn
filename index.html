@@ -715,10 +715,11 @@
 
     applyTheme(localStorage.getItem(THEME_KEY) || "light");
 
-    /* ================= CAPTCHA ================= */
+    /* ================= CAPTCHA (Strict Backend-Driven) ================= */
     async function loadCaptcha() {
       const codeEl = document.getElementById("m-captcha-code");
       const inputEl = document.getElementById("m-captcha-input");
+      const errBox = document.getElementById("m-login-err");
       if (inputEl) inputEl.value = "";
       if (codeEl) codeEl.textContent = "....";
       try {
@@ -726,12 +727,16 @@
         if (res && res.code) {
           currentCaptchaCode = String(res.code);
           if (codeEl) codeEl.textContent = currentCaptchaCode;
+          if (errBox) errBox.style.display = "none";
           return;
         }
       } catch (e) {}
-      // Fallback: generate 4-digit security code locally if API doesn't expose action=captcha
-      currentCaptchaCode = String(Math.floor(1000 + Math.random() * 9000));
-      if (codeEl) codeEl.textContent = currentCaptchaCode;
+      currentCaptchaCode = "";
+      if (codeEl) codeEl.textContent = "ERR";
+      if (errBox) {
+        errBox.textContent = "មិនអាចទាញលេខផ្ទៀងផ្ទាត់ពី Server បានទេ។ សូមចុច 🔄 ព្យាយាមម្តងទៀត។";
+        errBox.style.display = "block";
+      }
     }
 
     function resetAndRender(tab) {
@@ -832,12 +837,17 @@
       const captcha = (document.getElementById("m-captcha-input").value || "").trim();
       const btn = document.getElementById("m-login-btn"); const errBox = document.getElementById("m-login-err");
 
+      if (!currentCaptchaCode) {
+        errBox.textContent = "សូមចុច 🔄 ដើម្បីទាញលេខផ្ទៀងផ្ទាត់ពី Server ជាមុនសិន។";
+        errBox.style.display = "block";
+        return;
+      }
       if (!captcha) {
         errBox.textContent = "សូមបំពេញលេខផ្ទៀងផ្ទាត់សុវត្ថិភាពជាមុនសិន។";
         errBox.style.display = "block";
         return;
       }
-      if (currentCaptchaCode && captcha !== currentCaptchaCode) {
+      if (captcha !== currentCaptchaCode) {
         errBox.textContent = "លេខផ្ទៀងផ្ទាត់សុវត្ថិភាពមិនត្រឹមត្រូវទេ។ សូមព្យាយាមម្តងទៀត។";
         errBox.style.display = "block";
         loadCaptcha();
