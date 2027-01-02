@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
-  <title>VPN​ Security App</title>
+  <title>KS VPN — Mobile Security App</title>
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -101,6 +101,27 @@
     }
     .m-input-wrap input:focus { border-color: #2dd4bf; box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.16); }
     .m-eye-btn { position: absolute; right: 8px; background: transparent; border: none; color: #94a3b8; font-size: 15px; padding: 6px; cursor: pointer; }
+
+    /* CAPTCHA ROW */
+    .m-captcha-row { display: flex; gap: 8px; align-items: center; }
+    .m-captcha-code {
+      padding: 10px 14px; border-radius: 12px;
+      background: rgba(13, 148, 136, 0.25); border: 1.5px solid #2dd4bf;
+      color: #99f6e4; font-weight: 800; letter-spacing: 3px; font-size: 16px;
+      user-select: none; white-space: nowrap; min-width: 86px; text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .m-captcha-input {
+      flex: 1; min-width: 0; padding: 11px 12px; border-radius: 12px;
+      border: 1.5px solid rgba(148, 163, 184, 0.22); background: rgba(5, 13, 22, 0.78);
+      color: #fff; font-size: 14px; font-weight: 700; outline: none; letter-spacing: 1px;
+    }
+    .m-captcha-input:focus { border-color: #2dd4bf; box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.16); }
+    .m-captcha-refresh {
+      padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 15px; cursor: pointer; flex-shrink: 0;
+    }
+
     .m-error-box {
       display: none; background: rgba(225, 29, 72, 0.16); border: 1px solid rgba(251, 113, 133, 0.4);
       color: #fecdd3; border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 600; margin-bottom: 12px; text-align: center;
@@ -410,10 +431,19 @@
             <label>ពាក្យសម្ងាត់ (Password)</label>
             <div class="m-input-wrap"><span class="m-input-ico">🔒</span><input id="m-password" type="password" required autocomplete="current-password" placeholder="បញ្ចូល Password"><button type="button" class="m-eye-btn" onclick="toggleMobilePass()">👁️</button></div>
           </div>
+          <!-- CAPTCHA BOX -->
+          <div class="m-field" id="m-captcha-box">
+            <label>លេខផ្ទៀងផ្ទាត់សុវត្ថិភាព (Security Code)</label>
+            <div class="m-captcha-row">
+              <div id="m-captcha-code" class="m-captcha-code">----</div>
+              <input id="m-captcha-input" class="m-captcha-input" type="text" inputmode="numeric" required placeholder="បញ្ចូលលេខ" autocomplete="off">
+              <button type="button" class="m-captcha-refresh" onclick="loadCaptcha()" title="ប្តូរលេខថ្មី">🔄</button>
+            </div>
+          </div>
           <div id="m-login-err" class="m-error-box"></div>
           <button id="m-login-btn" type="submit" class="m-btn-login">ចូលប្រើប្រាស់ (Login)</button>
         </form>
-        <div class="m-login-footer">Secured Enterprise Access • v2.3</div>
+        <div class="m-login-footer">Secured Enterprise Access • v2.4</div>
       </div>
     </div>
 
@@ -673,6 +703,7 @@
     let listVpnData = { departments: [], items: [] };
     let alertsData = { securityAlerts: [], adminAlerts: [], configAlerts: [], totalCount: 0 };
     let currentAlertType = "SECURITY";
+    let currentCaptchaCode = "";
 
     let adminAccounts = [
       { username: "admin", fullName: "System Administrator", role: "Admin", status: "Active", permissions: ["ផ្នែក", "អ្នកប្រើ", "របាយការណ៍", "បញ្ជី VPN", "MikroTik Alerts", "កែបញ្ជី VPN", "Export", "Admin Users"], lastLogin: "Sat Dec 12 2026 16:47:38 GMT+0700" },
@@ -683,6 +714,25 @@
     ];
 
     applyTheme(localStorage.getItem(THEME_KEY) || "light");
+
+    /* ================= CAPTCHA ================= */
+    async function loadCaptcha() {
+      const codeEl = document.getElementById("m-captcha-code");
+      const inputEl = document.getElementById("m-captcha-input");
+      if (inputEl) inputEl.value = "";
+      if (codeEl) codeEl.textContent = "....";
+      try {
+        const res = await callApi("captcha");
+        if (res && res.code) {
+          currentCaptchaCode = String(res.code);
+          if (codeEl) codeEl.textContent = currentCaptchaCode;
+          return;
+        }
+      } catch (e) {}
+      // Fallback: generate 4-digit security code locally if API doesn't expose action=captcha
+      currentCaptchaCode = String(Math.floor(1000 + Math.random() * 9000));
+      if (codeEl) codeEl.textContent = currentCaptchaCode;
+    }
 
     function resetAndRender(tab) {
       pageLimits[tab] = PAGE_SIZE;
@@ -758,7 +808,12 @@
       showMainScreen(userObj.username || "User", userObj.role || "");
       callApi("verify", { token }).then(res => { if (!res || !res.valid) handleMobileLogout(); }).catch(() => {});
     }
-    function showLoginScreen() { document.getElementById("m-login-screen").style.display = "flex"; document.getElementById("m-main-screen").style.display = "none"; document.body.style.overflow = "hidden"; }
+    function showLoginScreen() {
+      document.getElementById("m-login-screen").style.display = "flex";
+      document.getElementById("m-main-screen").style.display = "none";
+      document.body.style.overflow = "hidden";
+      loadCaptcha();
+    }
     function showMainScreen(username, role) {
       document.getElementById("m-login-screen").style.display = "none";
       document.getElementById("m-main-screen").style.display = "block"; document.body.style.overflow = "";
@@ -774,17 +829,39 @@
       e.preventDefault();
       const username = document.getElementById("m-username").value.trim();
       const password = document.getElementById("m-password").value;
+      const captcha = (document.getElementById("m-captcha-input").value || "").trim();
       const btn = document.getElementById("m-login-btn"); const errBox = document.getElementById("m-login-err");
+
+      if (!captcha) {
+        errBox.textContent = "សូមបំពេញលេខផ្ទៀងផ្ទាត់សុវត្ថិភាពជាមុនសិន។";
+        errBox.style.display = "block";
+        return;
+      }
+      if (currentCaptchaCode && captcha !== currentCaptchaCode) {
+        errBox.textContent = "លេខផ្ទៀងផ្ទាត់សុវត្ថិភាពមិនត្រឹមត្រូវទេ។ សូមព្យាយាមម្តងទៀត។";
+        errBox.style.display = "block";
+        loadCaptcha();
+        return;
+      }
+
       btn.disabled = true; btn.textContent = "កំពុងផ្ទៀងផ្ទាត់..."; errBox.style.display = "none";
       try {
-        const res = await callApi("login", { username, password });
+        const res = await callApi("login", { username, password, captcha });
         if (res && res.success && res.token) {
           localStorage.setItem(TOKEN_KEY, res.token);
           localStorage.setItem(USER_KEY, JSON.stringify({ username: res.username, role: res.role }));
           showMainScreen(res.username, res.role);
-        } else { errBox.textContent = (res && res.message) || "ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។"; errBox.style.display = "block"; }
-      } catch (err) { errBox.textContent = "មិនអាចភ្ជាប់ទៅ Server បានទេ។"; errBox.style.display = "block"; }
-      finally { btn.disabled = false; btn.textContent = "ចូលប្រើប្រាស់ (Login)"; }
+        } else {
+          errBox.textContent = (res && res.message) || "ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។";
+          errBox.style.display = "block";
+          loadCaptcha();
+        }
+      } catch (err) {
+        errBox.textContent = "មិនអាចភ្ជាប់ទៅ Server បានទេ។";
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.textContent = "ចូលប្រើប្រាស់ (Login)";
+      }
     }
     function handleMobileLogout() { toggleDrawer(false); localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); document.getElementById("m-password").value = ""; showLoginScreen(); }
 
@@ -934,17 +1011,14 @@
       document.getElementById("lv-count-label").textContent = items.length + " នាក់";
       if (!items.length) { container.innerHTML = '<div class="m-state">មិនមានទិន្នន័យបញ្ជី VPN ទេ</div>'; return; }
 
-      // Count total users per department from filtered items
       const totalByDept = {};
       items.forEach(it => {
         const dName = it.department || it.dept || "មិនមានផ្នែក";
         totalByDept[dName] = (totalByDept[dName] || 0) + 1;
       });
 
-      // Paginate 30 items at a time
       const shown = items.slice(0, pageLimits.listvpn);
 
-      // Group shown items by department name preserving order
       let html = "";
       let lastDept = null;
       shown.forEach(item => {
