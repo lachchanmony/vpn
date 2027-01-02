@@ -50,17 +50,12 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif; }
     html, body {
-      position: fixed;
-      inset: 0;
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      max-width: 100vw;
-      height: 100%;
-      overflow: hidden;
-      overscroll-behavior: none;
-      background: var(--bg-page);
+      margin: 0; padding: 0; width: 100%; max-width: 100vw;
+      min-height: 100%;
+      background: #040a12; /* ការពារកុំឱ្យលេចពណ៌សនៅគែមក្រោម iPhone */
       color: var(--text);
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
       transition: background 0.2s, color 0.2s;
     }
 
@@ -68,18 +63,9 @@
     #desktop-view iframe { width: 100%; height: 100%; border: none; display: block; }
 
     #mobile-app {
-      display: none;
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      max-width: 100vw;
-      height: 100%;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-      background: var(--bg-page);
+      display: none; width: 100%; max-width: 100vw; min-height: 100vh;
+      padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      background: var(--bg-page); overflow-x: hidden;
     }
 
     /* ================= LOGIN SCREEN (ពេញអេក្រង់ គ្មានគែមស) ================= */
@@ -848,6 +834,7 @@
     function showLoginScreen() {
       document.getElementById("m-login-screen").style.display = "flex";
       document.getElementById("m-main-screen").style.display = "none";
+      document.body.style.overflow = "hidden";
       needCaptcha = false;
       currentCaptchaCode = "";
       document.getElementById("m-captcha-box").style.display = "none";
@@ -856,7 +843,7 @@
     }
     function showMainScreen(username, role) {
       document.getElementById("m-login-screen").style.display = "none";
-      document.getElementById("m-main-screen").style.display = "block";
+      document.getElementById("m-main-screen").style.display = "block"; document.body.style.overflow = "";
       document.getElementById("m-user-display").textContent = `${username}${role ? " • " + role : ""}`;
       document.getElementById("drawer-name").textContent = username;
       document.getElementById("drawer-role").textContent = role || "User";
@@ -872,6 +859,7 @@
       const captcha = (document.getElementById("m-captcha-input").value || "").trim();
       const btn = document.getElementById("m-login-btn"); const errBox = document.getElementById("m-login-err");
 
+      // ពិនិត្យ Captcha តែពេលធ្លាប់វាយខុស (needCaptcha === true)
       if (needCaptcha) {
         if (!currentCaptchaCode) {
           errBox.textContent = "សូមចុច 🔄 ដើម្បីទាញលេខផ្ទៀងផ្ទាត់ពី Server ជាមុនសិន។";
@@ -900,6 +888,7 @@
           localStorage.setItem(USER_KEY, JSON.stringify({ username: res.username, role: res.role }));
           showMainScreen(res.username, res.role);
         } else {
+          // ពេល Login ខុស -> បើកប្រអប់ Captcha និងទាញលេខពី Server
           needCaptcha = true;
           document.getElementById("m-captcha-box").style.display = "block";
           errBox.textContent = (res && res.message) || "ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។";
@@ -922,8 +911,7 @@
       document.querySelectorAll(".m-nav-item").forEach(n => n.classList.toggle("active", n.dataset.tab === tab));
       document.querySelectorAll(".m-drawer-item[data-tab]").forEach(d => d.classList.toggle("active", d.dataset.tab === tab));
       if (tab === "alerts") markAlertsRead();
-      const app = document.getElementById("mobile-app");
-      if (app) app.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     async function refreshAllData() {
@@ -1265,22 +1253,6 @@
       showToast("🗑️ បានលុបគណនី " + acc.username);
       try { await callApi("deleteAdminUser", { token: localStorage.getItem(TOKEN_KEY) || "", username: acc.username }); } catch (err) {}
     }
-
-    (function lockMobileScroll() {
-      const app = document.getElementById("mobile-app");
-      if (!app) return;
-      let startY = 0;
-      app.addEventListener("touchstart", (e) => {
-        if (e.touches && e.touches.length) startY = e.touches[0].clientY;
-      }, { passive: true });
-      app.addEventListener("touchmove", (e) => {
-        if (!e.touches || !e.touches.length) return;
-        const y = e.touches[0].clientY;
-        const atTop = app.scrollTop <= 0 && y > startY;
-        const atBottom = app.scrollTop + app.clientHeight >= app.scrollHeight - 1 && y < startY;
-        if (atTop || atBottom) e.preventDefault();
-      }, { passive: false });
-    })();
   </script>
 </body>
 </html>
