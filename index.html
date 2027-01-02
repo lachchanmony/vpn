@@ -22,19 +22,13 @@
       --primary-dark: #0f766e;
       --primary-soft: #f0fdfa;
       --accent: #0284c7;
-      --accent-soft: #e0f2fe;
       --danger: #e11d48;
-      --danger-soft: #fff1f2;
       --amber: #d97706;
-      --amber-soft: #fffbeb;
-      --green: #059669;
-      --green-soft: #ecfdf5;
       --text: #0f172a;
       --text-2: #334155;
       --muted: #64748b;
       --border: #e2e8f0;
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
     }
@@ -49,6 +43,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
+      max-width: 100vw;
       height: 100%;
       background: var(--bg-page);
       color: var(--text);
@@ -62,9 +57,12 @@
     /* ================= MOBILE APP SHELL ================= */
     #mobile-app {
       display: none;
+      width: 100%;
+      max-width: 100vw;
       min-height: 100vh;
-      padding-bottom: calc(82px + var(--safe-bottom));
+      padding-bottom: calc(80px + var(--safe-bottom));
       background: var(--bg-page);
+      overflow-x: hidden;
     }
 
     /* LOGIN SCREEN */
@@ -78,7 +76,7 @@
       color: #f8fafc;
     }
     .m-login-card {
-      background: rgba(13, 31, 48, 0.85);
+      background: rgba(13, 31, 48, 0.88);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(56, 189, 248, 0.22);
@@ -87,465 +85,224 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
     .m-logo-badge {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 14px;
-      border-radius: 20px;
+      width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 20px;
       background: linear-gradient(135deg, rgba(13, 148, 136, 0.35), rgba(2, 132, 199, 0.35));
       border: 1.5px solid rgba(94, 234, 212, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 28px rgba(20, 184, 166, 0.3);
+      display: flex; align-items: center; justify-content: center;
     }
     .m-login-title {
-      text-align: center;
-      font-size: 22px;
-      font-weight: 800;
-      margin: 0 0 4px;
+      text-align: center; font-size: 22px; font-weight: 800; margin: 0 0 4px;
       background: linear-gradient(90deg, #fff, #99f6e4);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .m-login-sub {
-      text-align: center;
-      font-size: 12.5px;
-      color: #94a3b8;
-      margin: 0 0 24px;
-    }
+    .m-login-sub { text-align: center; font-size: 12.5px; color: #94a3b8; margin: 0 0 24px; }
     .m-field { margin-bottom: 14px; }
-    .m-field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
+    .m-field label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
     .m-input-wrap { position: relative; display: flex; align-items: center; }
     .m-input-wrap input {
-      width: 100%;
-      padding: 13px 44px 13px 14px;
-      border-radius: 14px;
-      border: 1.5px solid rgba(148, 163, 184, 0.25);
-      background: rgba(7, 17, 27, 0.72);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 600;
-      outline: none;
-      transition: 0.2s;
+      width: 100%; padding: 13px 44px 13px 14px; border-radius: 14px;
+      border: 1.5px solid rgba(148, 163, 184, 0.25); background: rgba(7, 17, 27, 0.72);
+      color: #fff; font-size: 15px; font-weight: 600; outline: none;
     }
-    .m-input-wrap input:focus {
-      border-color: #2dd4bf;
-      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.18);
-    }
-    .m-eye-btn {
-      position: absolute; right: 10px; background: transparent; border: none;
-      color: #94a3b8; font-size: 18px; padding: 6px; cursor: pointer;
-    }
+    .m-input-wrap input:focus { border-color: #2dd4bf; box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.18); }
+    .m-eye-btn { position: absolute; right: 10px; background: transparent; border: none; color: #94a3b8; font-size: 18px; padding: 6px; cursor: pointer; }
     .m-error-box {
-      display: none;
-      background: rgba(225, 29, 72, 0.16);
-      border: 1px solid rgba(251, 113, 133, 0.4);
-      color: #fecdd3;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      margin-bottom: 14px;
-      text-align: center;
+      display: none; background: rgba(225, 29, 72, 0.16); border: 1px solid rgba(251, 113, 133, 0.4);
+      color: #fecdd3; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; font-weight: 600;
+      margin-bottom: 14px; text-align: center;
     }
     .m-btn-login {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 14px;
+      width: 100%; padding: 14px; border: none; border-radius: 14px;
       background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
-      color: #fff;
-      font-size: 15.5px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(13, 148, 136, 0.32);
+      color: #fff; font-size: 15.5px; font-weight: 800; cursor: pointer;
     }
-    .m-btn-login:active { transform: scale(0.98); }
     .m-btn-login:disabled { opacity: 0.65; }
 
     /* HEADER */
-    #m-main-screen { display: none; }
+    #m-main-screen { display: none; width: 100%; }
     .m-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      position: sticky; top: 0; z-index: 30;
+      width: 100%;
       padding: calc(12px + var(--safe-top)) 14px 12px;
       background: linear-gradient(135deg, var(--bg-navy) 0%, var(--bg-navy-2) 100%);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      color: #fff; display: flex; align-items: center; justify-content: space-between;
       border-bottom: 1px solid rgba(45, 212, 191, 0.22);
       box-shadow: 0 6px 20px rgba(7, 17, 27, 0.22);
     }
     .m-header-left { display: flex; align-items: center; gap: 10px; }
     .m-icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 38px; height: 38px; border-radius: 12px;
       border: 1px solid rgba(148, 163, 184, 0.24);
-      background: rgba(255, 255, 255, 0.06);
-      color: #f1f5f9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 17px;
-      transition: 0.15s;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 18px;
     }
-    .m-icon-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.14); }
+    .m-icon-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.16); }
     .m-header-title { font-size: 15px; font-weight: 800; line-height: 1.2; color: #fff; }
     .m-header-sub { font-size: 11px; color: #5eead4; font-weight: 600; margin-top: 1px; }
     .m-header-actions { display: flex; align-items: center; gap: 7px; }
 
     /* SIDEBAR DRAWER */
     .m-drawer-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.6);
-      backdrop-filter: blur(4px);
-      z-index: 60;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(4px); z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
     }
     .m-drawer-overlay.open { opacity: 1; pointer-events: auto; }
     .m-drawer {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: 285px;
-      max-width: 82vw;
-      background: var(--bg-navy);
-      color: #f8fafc;
-      z-index: 70;
-      transform: translateX(-100%);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-      display: flex;
-      flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; width: 290px; max-width: 84vw;
+      background: var(--bg-navy); color: #f8fafc; z-index: 70;
+      transform: translateX(-100%); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column;
       padding: calc(18px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
       box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45);
+      overflow-y: auto;
     }
     .m-drawer.open { transform: translateX(0); }
     .m-drawer-head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 4px 6px 16px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 12px;
+      padding: 4px 6px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); margin-bottom: 12px;
     }
     .m-drawer-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
+      width: 44px; height: 44px; border-radius: 14px;
       background: linear-gradient(135deg, #0d9488, #0284c7);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 800;
-      color: #fff;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; color: #fff; flex-shrink: 0;
     }
     .m-drawer-name { font-size: 15px; font-weight: 800; color: #fff; }
     .m-drawer-role { font-size: 11.5px; color: #5eead4; font-weight: 600; }
     .m-drawer-section {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #64748b;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 8px 10px 4px;
+      font-size: 10.5px; font-weight: 800; color: #64748b;
+      text-transform: uppercase; letter-spacing: 0.06em; padding: 8px 10px 4px;
     }
     .m-drawer-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: none;
-      background: transparent;
-      color: #cbd5e1;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-bottom: 2px;
-      text-align: left;
-      transition: 0.15s;
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 12px; border-radius: 12px; border: none; background: transparent;
+      color: #cbd5e1; font-size: 13.5px; font-weight: 700; cursor: pointer;
+      margin-bottom: 2px; text-align: left;
     }
-    .m-drawer-item-left { display: flex; align-items: center; gap: 11px; }
+    .m-drawer-item-left { display: flex; align-items: center; gap: 10px; }
     .m-drawer-item.active {
-      background: linear-gradient(90deg, rgba(13, 148, 136, 0.28), rgba(2, 132, 199, 0.14));
-      color: #5eead4;
-      border-left: 3px solid #2dd4bf;
+      background: linear-gradient(90deg, rgba(13, 148, 136, 0.3), rgba(2, 132, 199, 0.15));
+      color: #5eead4; border-left: 3px solid #2dd4bf;
     }
-    .m-drawer-item:active { background: rgba(255, 255, 255, 0.08); }
-    .m-drawer-badge {
-      background: var(--danger);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 99px;
-    }
-    .m-drawer-footer {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid rgba(148, 163, 184, 0.16);
-    }
+    .m-drawer-badge { background: var(--danger); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; }
+    .m-drawer-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(148, 163, 184, 0.16); }
 
-    /* MAIN CONTENT */
-    .m-content { padding: 14px 14px 10px; }
-    .m-page { display: none; }
+    /* CONTENT */
+    .m-content { padding: 14px 12px 10px; width: 100%; }
+    .m-page { display: none; width: 100%; }
     .m-page.active { display: block; animation: fadeIn 0.2s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     /* KPI GRID */
-    .m-kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .m-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .m-kpi-card {
-      background: var(--bg-card);
-      border-radius: 18px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-      position: relative;
-      overflow: hidden;
+      background: var(--bg-card); border-radius: 18px; padding: 14px;
+      border: 1px solid var(--border); box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
     }
-    .m-kpi-card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 3px;
-      background: var(--kpi-color, var(--primary));
-    }
+    .m-kpi-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--kpi-color, var(--primary)); }
     .m-kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
     .m-kpi-val { font-size: 19px; font-weight: 800; color: var(--text); }
     .m-kpi-val.sm { font-size: 14px; }
 
-    /* TOOLBAR / FILTERS */
+    /* FILTER CARD */
     .m-filter-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 11px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-sm);
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 11px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
     }
     .m-search-box { position: relative; }
     .m-search-box input {
-      width: 100%;
-      padding: 10px 12px 10px 36px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text);
-      outline: none;
+      width: 100%; padding: 10px 12px 10px 36px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #f8fafc; font-size: 13.5px; font-weight: 600; color: var(--text); outline: none;
     }
-    .m-search-box input:focus { border-color: var(--primary); background: #fff; }
-    .m-search-icon {
-      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
-      color: var(--muted); font-size: 14px; pointer-events: none;
-    }
-    .m-select-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .m-search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+    .m-select-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .m-select {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text);
-      outline: none;
+      width: 100%; padding: 9px 10px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #f8fafc; font-size: 12.5px; font-weight: 700; color: var(--text); outline: none;
     }
 
     /* PILLS */
-    .m-pills {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
-    }
+    .m-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
     .m-pills::-webkit-scrollbar { display: none; }
     .m-pill {
-      white-space: nowrap;
-      padding: 7px 14px;
-      border-radius: 99px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      white-space: nowrap; padding: 7px 14px; border-radius: 99px;
+      border: 1px solid var(--border); background: #fff; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .m-pill.active {
-      background: var(--bg-navy);
-      color: #fff;
-      border-color: var(--bg-navy);
-    }
+    .m-pill.active { background: var(--bg-navy); color: #fff; border-color: var(--bg-navy); }
 
-    /* SECTION TITLE & CARDS */
-    .m-section-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-2);
-      margin: 4px 2px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    /* CARDS */
+    .m-section-title { font-size: 13px; font-weight: 800; color: var(--text-2); margin: 4px 2px 10px; display: flex; align-items: center; justify-content: space-between; }
     .m-card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 13px 14px;
-      margin-bottom: 10px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
+      background: #fff; border-radius: 16px; padding: 13px 14px; margin-bottom: 10px;
+      border: 1px solid var(--border); box-shadow: var(--shadow-sm);
     }
-    .m-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 5px;
-    }
+    .m-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
     .m-card-title { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.3; }
     .m-card-sub { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
-    .m-badge {
-      padding: 3px 9px;
-      border-radius: 99px;
-      font-size: 10.5px;
-      font-weight: 800;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
+    .m-badge { padding: 3px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
     .badge-teal { background: #ccfbf1; color: #0f766e; }
     .badge-blue { background: #e0f2fe; color: #0369a1; }
     .badge-green { background: #dcfce7; color: #15803d; }
     .badge-amber { background: #fef3c7; color: #b45309; }
     .badge-red { background: #fee2e2; color: #b91c1c; }
     .badge-slate { background: #f1f5f9; color: #475569; }
-
     .m-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 12px;
-      font-size: 11.5px;
-      color: #475569;
-      font-weight: 600;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed #e2e8f0;
+      display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; color: #475569; font-weight: 600;
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e2e8f0;
     }
-    .m-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: #f1f5f9;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 11px;
-      color: #0f172a;
-      word-break: break-all;
-    }
-    .m-progress {
-      height: 6px;
-      background: #e2e8f0;
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-    .m-progress-bar {
-      height: 100%;
-      background: linear-gradient(90deg, #0d9488, #0284c7);
-      border-radius: 99px;
-    }
-
-    /* SUMMARY BUTTON */
-    .m-action-btn {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: #fff;
-      color: var(--primary-dark);
-      font-size: 13px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-sm);
-    }
-    .m-action-btn:active { background: var(--primary-soft); }
+    .m-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #f1f5f9; padding: 2px 6px; border-radius: 6px; font-size: 11px; color: #0f172a; word-break: break-all; }
+    .m-progress { height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .m-progress-bar { height: 100%; background: linear-gradient(90deg, #0d9488, #0284c7); border-radius: 99px; }
 
     /* STATES */
     .m-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13px; font-weight: 700; }
-    .m-spinner {
-      width: 28px; height: 28px;
-      border: 3px solid #cbd5e1;
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      margin: 0 auto 10px;
-    }
+    .m-spinner { width: 28px; height: 28px; border: 3px solid #cbd5e1; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 10px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* BOTTOM NAVIGATION */
+    /* FIXED FIT FOOTER (BOTTOM NAVIGATION) */
     .m-bottom-nav {
       position: fixed;
-      bottom: 0; left: 0; right: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      max-width: 100vw;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 7px 4px calc(7px + var(--safe-bottom));
-      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 6px 4px calc(6px + var(--safe-bottom));
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
     }
     .m-nav-item {
-      flex: 1;
+      width: 100%;
+      min-width: 0;
       border: none;
       background: transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 2px;
       padding: 4px 2px;
       color: var(--muted);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       cursor: pointer;
       position: relative;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .m-nav-ico {
-      font-size: 18px;
+      font-size: 17px;
       line-height: 1;
-      padding: 4px 12px;
+      padding: 4px 10px;
       border-radius: 99px;
       transition: 0.2s;
     }
@@ -553,7 +310,8 @@
     .m-nav-item.active .m-nav-ico { background: #ccfbf1; }
     .m-nav-dot {
       position: absolute;
-      top: 0; right: 16%;
+      top: 0;
+      right: 12%;
       background: var(--danger);
       color: #fff;
       font-size: 9px;
@@ -562,6 +320,17 @@
       border-radius: 99px;
       display: none;
     }
+
+    /* FULL WEB / MANAGE USER FRAME */
+    .m-iframe-box {
+      width: 100%;
+      height: calc(100vh - 145px - var(--safe-top) - var(--safe-bottom));
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .m-iframe-box iframe { width: 100%; height: 100%; border: none; display: block; }
   </style>
 </head>
 <body>
@@ -622,7 +391,7 @@
         </div>
       </header>
 
-      <!-- SIDEBAR DRAWER MENU -->
+      <!-- SIDEBAR DRAWER MENU (ALL APPS SCRIPT MENUS) -->
       <div id="m-drawer-overlay" class="m-drawer-overlay" onclick="toggleDrawer(false)"></div>
       <aside id="m-drawer" class="m-drawer">
         <div class="m-drawer-head">
@@ -651,9 +420,9 @@
           <span class="m-drawer-badge" id="drawer-alert-badge" style="display:none;">0</span>
         </button>
 
-        <div class="m-drawer-section" style="margin-top:10px;">ឧបករណ៍ (Tools)</div>
-        <button class="m-drawer-item" onclick="switchMobileTab('fullweb'); toggleDrawer(false);">
-          <span class="m-drawer-item-left"><span>🖥️</span> <span>បើកទម្រង់ Web ពេញលេញ</span></span>
+        <div class="m-drawer-section" style="margin-top:10px;">គ្រប់គ្រងប្រព័ន្ធ (Admin &amp; Web)</div>
+        <button class="m-drawer-item" data-tab="fullweb" onclick="switchMobileTab('fullweb'); toggleDrawer(false);">
+          <span class="m-drawer-item-left"><span>⚙️</span> <span>កែប្រែ User / Web ពេញលេញ</span></span>
         </button>
         <button class="m-drawer-item" onclick="refreshAllData(); toggleDrawer(false);">
           <span class="m-drawer-item-left"><span>🔄</span> <span>ធ្វើបច្ចុប្បន្នភាពទិន្នន័យ</span></span>
@@ -661,7 +430,7 @@
 
         <div class="m-drawer-footer">
           <button class="m-drawer-item" style="color:#fda4af;" onclick="handleMobileLogout()">
-            <span class="m-drawer-item-left"><span>🚪</span> <span>ចាកចេញពីប្រព័ន្ធ (Logout)</span></span>
+            <span class="m-drawer-item-left"><span>🚪</span> <span>ចាកចេញ (Logout)</span></span>
           </button>
         </div>
       </aside>
@@ -776,15 +545,15 @@
           <div id="alerts-list-container"><div class="m-state"><div class="m-spinner"></div>កំពុងទាញទិន្នន័យ...</div></div>
         </section>
 
-        <!-- TAB 6: FULL WEB VIEW (ORIGINAL APPS SCRIPT) -->
+        <!-- TAB 6: FULL WEB & USER MANAGEMENT (ORIGINAL APPS SCRIPT) -->
         <section id="page-fullweb" class="m-page">
-          <div style="border-radius:16px; overflow:hidden; border:1px solid var(--border); height:calc(100vh - 155px); background:#fff;">
-            <iframe src="https://script.google.com/macros/s/AKfycbyC6joXUyVjpdEJrs-IsHkx_1fcBl71ybhceNK17Eh-CE4Zb79xB-DRrtjPqA_WLmLE/exec" style="width:100%;height:100%;border:none;" allowfullscreen></iframe>
+          <div class="m-iframe-box">
+            <iframe src="https://script.google.com/macros/s/AKfycbyC6joXUyVjpdEJrs-IsHkx_1fcBl71ybhceNK17Eh-CE4Zb79xB-DRrtjPqA_WLmLE/exec" allowfullscreen></iframe>
           </div>
         </section>
       </main>
 
-      <!-- BOTTOM NAVIGATION -->
+      <!-- FIXED 5-COLUMN FOOTER FIT TO SCREEN -->
       <nav class="m-bottom-nav">
         <button class="m-nav-item active" data-tab="dept" onclick="switchMobileTab('dept')">
           <span class="m-nav-ico">🏢</span><span>ផ្នែក</span>
@@ -817,7 +586,7 @@
       logs: "ប្រវត្តិភ្ជាប់ (Logs)",
       listvpn: "បញ្ជីគណនី VPN",
       alerts: "MikroTik Alerts",
-      fullweb: "ទម្រង់ Web ពេញលេញ"
+      fullweb: "កែប្រែ User / Web ពេញលេញ"
     };
 
     let vpnReportData = [];
@@ -825,7 +594,6 @@
     let alertsData = { securityAlerts: [], adminAlerts: [], configAlerts: [], totalCount: 0 };
     let currentAlertType = "SECURITY";
 
-    // Device detection
     const isMobile = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     if (isMobile) {
       document.getElementById("mobile-app").style.display = "block";
@@ -892,7 +660,6 @@
       const btn = document.getElementById("m-login-btn");
       const errBox = document.getElementById("m-login-err");
       btn.disabled = true; btn.textContent = "កំពុងផ្ទៀងផ្ទាត់..."; errBox.style.display = "none";
-
       try {
         const res = await callApi("login", { username, password });
         if (res && res.success && res.token) {
@@ -923,13 +690,8 @@
       document.querySelectorAll(".m-page").forEach(p => p.classList.remove("active"));
       document.getElementById("page-" + tab).classList.add("active");
       document.getElementById("m-page-title").textContent = PAGE_TITLES[tab] || "KS VPN";
-
-      document.querySelectorAll(".m-nav-item").forEach(n => {
-        n.classList.toggle("active", n.dataset.tab === tab);
-      });
-      document.querySelectorAll(".m-drawer-item[data-tab]").forEach(d => {
-        d.classList.toggle("active", d.dataset.tab === tab);
-      });
+      document.querySelectorAll(".m-nav-item").forEach(n => n.classList.toggle("active", n.dataset.tab === tab));
+      document.querySelectorAll(".m-drawer-item[data-tab]").forEach(d => d.classList.toggle("active", d.dataset.tab === tab));
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -940,7 +702,6 @@
         callApi("listVpn", { token }),
         callApi("alerts", { token })
       ]);
-
       if (repRes.status === "fulfilled" && repRes.value && repRes.value.ok) {
         vpnReportData = repRes.value.data || [];
         populateUsersDeptFilter();
@@ -961,7 +722,6 @@
           dot.style.display = "none"; db.style.display = "none";
         }
       }
-
       renderDeptPage();
       renderUsersPage();
       renderLogsPage();
@@ -971,9 +731,7 @@
 
     function renderDeptPage() {
       const container = document.getElementById("dept-list-container");
-      if (!vpnReportData.length) {
-        container.innerHTML = '<div class="m-state">មិនមានទិន្នន័យទេ</div>'; return;
-      }
+      if (!vpnReportData.length) { container.innerHTML = '<div class="m-state">មិនមានទិន្នន័យទេ</div>'; return; }
       let totalMins = 0; const deptMap = {}; const userSet = new Set();
       vpnReportData.forEach(r => {
         const d = r.dept || "មិនមានផ្នែក"; const u = r.user || "Unknown";
@@ -987,7 +745,6 @@
       document.getElementById("kpi-sessions").textContent = vpnReportData.length + " ដង";
       document.getElementById("kpi-duration").textContent = `${Math.floor(totalMins/60)} ម៉ោង ${totalMins%60} នាទី`;
       document.getElementById("dept-count-label").textContent = depts.length + " ផ្នែក";
-
       const maxCount = deptMap[depts[0]] ? deptMap[depts[0]].count : 1;
       container.innerHTML = depts.map(d => {
         const item = deptMap[d];
@@ -996,28 +753,16 @@
         return `
           <div class="m-card" onclick="filterByDept('${esc(d)}')">
             <div class="m-card-top">
-              <div>
-                <div class="m-card-title">${esc(d)}</div>
-                <div class="m-card-sub">⏱️ ${Math.floor(item.mins/60)} ម៉ោង ${item.mins%60} នាទី</div>
-              </div>
+              <div><div class="m-card-title">${esc(d)}</div><div class="m-card-sub">⏱️ ${Math.floor(item.mins/60)} ម៉ោង ${item.mins%60} នាទី</div></div>
               <span class="m-badge badge-teal">${item.count} ដង</span>
             </div>
-            <div class="m-meta-row">
-              <span>👥 ${item.users.size} នាក់</span>
-              <span>📊 ${pct}%</span>
-              <span style="margin-left:auto;color:var(--accent);">មើលអ្នកប្រើ ›</span>
-            </div>
+            <div class="m-meta-row"><span>👥 ${item.users.size} នាក់</span><span>📊 ${pct}%</span><span style="margin-left:auto;color:var(--accent);">មើលអ្នកប្រើ ›</span></div>
             <div class="m-progress"><div class="m-progress-bar" style="width:${barPct}%"></div></div>
           </div>`;
       }).join("");
     }
 
-    function filterByDept(dept) {
-      document.getElementById("filter-users-dept").value = dept;
-      renderUsersPage();
-      switchMobileTab("users");
-    }
-
+    function filterByDept(dept) { document.getElementById("filter-users-dept").value = dept; renderUsersPage(); switchMobileTab("users"); }
     function populateUsersDeptFilter() {
       const sel = document.getElementById("filter-users-dept");
       const depts = [...new Set(vpnReportData.map(r => r.dept || "មិនមានផ្នែក"))].sort();
@@ -1030,7 +775,6 @@
       const dept = document.getElementById("filter-users-dept").value;
       const sortBy = document.getElementById("sort-users").value;
       const userMap = {};
-
       vpnReportData.forEach(r => {
         const d = r.dept || "មិនមានផ្នែក";
         if (dept !== "All" && d !== dept) return;
@@ -1040,53 +784,28 @@
         if (r.sourceIp) userMap[u].lastIp = r.sourceIp;
         if (r.loginTime) userMap[u].lastTime = r.loginTime;
       });
-
       const list = Object.values(userMap)
         .filter(u => !q || u.user.toLowerCase().includes(q) || u.dept.toLowerCase().includes(q) || u.lastIp.toLowerCase().includes(q))
         .sort((a, b) => sortBy === "mins" ? b.mins - a.mins : b.count - a.count);
-
       document.getElementById("users-count-label").textContent = list.length + " នាក់";
       if (!list.length) { container.innerHTML = '<div class="m-state">រកមិនឃើញបុគ្គលិកទេ</div>'; return; }
-
       container.innerHTML = list.slice(0, 100).map(u => `
         <div class="m-card">
-          <div class="m-card-top">
-            <div>
-              <div class="m-card-title">${esc(u.user)}</div>
-              <div class="m-card-sub">🏢 ${esc(u.dept)}</div>
-            </div>
-            <span class="m-badge badge-blue">${u.count} ដង</span>
-          </div>
-          <div class="m-meta-row">
-            <span>⏱️ ${Math.floor(u.mins/60)}ម៉ ${u.mins%60}នាទី</span>
-            <span>🌐 <span class="m-code">${esc(u.lastIp)}</span></span>
-          </div>
+          <div class="m-card-top"><div><div class="m-card-title">${esc(u.user)}</div><div class="m-card-sub">🏢 ${esc(u.dept)}</div></div><span class="m-badge badge-blue">${u.count} ដង</span></div>
+          <div class="m-meta-row"><span>⏱️ ${Math.floor(u.mins/60)}ម៉ ${u.mins%60}នាទី</span><span>🌐 <span class="m-code">${esc(u.lastIp)}</span></span></div>
         </div>`).join("");
     }
 
     function renderLogsPage() {
       const container = document.getElementById("logs-list-container");
       const q = (document.getElementById("search-logs").value || "").toLowerCase().trim();
-      const filtered = vpnReportData
-        .filter(r => !q || [r.user, r.dept, r.sourceIp, r.loginTime].join(" ").toLowerCase().includes(q))
-        .slice().reverse();
-
+      const filtered = vpnReportData.filter(r => !q || [r.user, r.dept, r.sourceIp, r.loginTime].join(" ").toLowerCase().includes(q)).slice().reverse();
       document.getElementById("logs-count-label").textContent = filtered.length + " កំណត់ត្រា";
       if (!filtered.length) { container.innerHTML = '<div class="m-state">មិនមានប្រវត្តិភ្ជាប់ទេ</div>'; return; }
-
       container.innerHTML = filtered.slice(0, 80).map(r => `
         <div class="m-card">
-          <div class="m-card-top">
-            <div>
-              <div class="m-card-title">${esc(r.user || "Unknown")}</div>
-              <div class="m-card-sub">🏢 ${esc(r.dept || "មិនមានផ្នែក")}</div>
-            </div>
-            <span class="m-badge badge-slate">${esc(r.totalMins || 0)} នាទី</span>
-          </div>
-          <div class="m-meta-row">
-            <span>🕒 ${esc(r.loginTime || "-")}</span>
-            <span>🌐 <span class="m-code">${esc(r.sourceIp || "-")}</span></span>
-          </div>
+          <div class="m-card-top"><div><div class="m-card-title">${esc(r.user || "Unknown")}</div><div class="m-card-sub">🏢 ${esc(r.dept || "មិនមានផ្នែក")}</div></div><span class="m-badge badge-slate">${esc(r.totalMins || 0)} នាទី</span></div>
+          <div class="m-meta-row"><span>🕒 ${esc(r.loginTime || "-")}</span><span>🌐 <span class="m-code">${esc(r.sourceIp || "-")}</span></span></div>
         </div>`).join("");
     }
 
@@ -1102,7 +821,6 @@
       const dept = document.getElementById("filter-lv-dept").value;
       const stFilter = document.getElementById("filter-lv-status").value;
       const q = (document.getElementById("search-lv").value || "").toLowerCase().trim();
-
       const items = (listVpnData.items || []).filter(item => {
         if (dept !== "All" && item.department !== dept) return false;
         const st = (item.status || "មិនទាន់ភ្ជាប់").toLowerCase();
@@ -1112,10 +830,8 @@
         if (!q) return true;
         return [item.khmerName, item.latinName, item.username, item.hospitalId, item.phone, item.position].join(" ").toLowerCase().includes(q);
       });
-
       document.getElementById("lv-count-label").textContent = items.length + " នាក់";
       if (!items.length) { container.innerHTML = '<div class="m-state">មិនមានទិន្នន័យបញ្ជី VPN ទេ</div>'; return; }
-
       container.innerHTML = items.slice(0, 120).map(item => {
         let badgeCls = "badge-amber";
         const st = item.status || "មិនទាន់ភ្ជាប់";
@@ -1123,18 +839,8 @@
         else if (st.includes("ផ្អាក")) badgeCls = "badge-red";
         return `
           <div class="m-card">
-            <div class="m-card-top">
-              <div>
-                <div class="m-card-title">${esc(item.khmerName || item.latinName || "-")}</div>
-                <div class="m-card-sub">${esc(item.position || "-")} • ${esc(item.department || "-")}</div>
-              </div>
-              <span class="m-badge ${badgeCls}">${esc(st)}</span>
-            </div>
-            <div class="m-meta-row">
-              <span>👤 <span class="m-code">${esc(item.username || "-")}</span></span>
-              <span>🆔 ${esc(item.hospitalId || "-")}</span>
-              ${item.phone ? `<span>📞 ${esc(item.phone)}</span>` : ""}
-            </div>
+            <div class="m-card-top"><div><div class="m-card-title">${esc(item.khmerName || item.latinName || "-")}</div><div class="m-card-sub">${esc(item.position || "-")} • ${esc(item.department || "-")}</div></div><span class="m-badge ${badgeCls}">${esc(st)}</span></div>
+            <div class="m-meta-row"><span>👤 <span class="m-code">${esc(item.username || "-")}</span></span><span>🆔 ${esc(item.hospitalId || "-")}</span>${item.phone ? `<span>📞 ${esc(item.phone)}</span>` : ""}</div>
           </div>`;
       }).join("");
     }
@@ -1154,7 +860,6 @@
                : (alertsData.configAlerts || []);
       const filtered = list.filter(it => !q || Object.values(it).join(" ").toLowerCase().includes(q)).slice().reverse();
       if (!filtered.length) { container.innerHTML = '<div class="m-state">មិនមាន Alert ទេ</div>'; return; }
-
       container.innerHTML = filtered.slice(0, 60).map(item => {
         if (currentAlertType === "SECURITY") {
           return `<div class="m-card"><div class="m-card-top"><div class="m-card-title">${esc(item.router)}</div><span class="m-badge badge-red">${esc(item.reason)}</span></div><div class="m-card-sub">🕒 ${esc(item.time)}</div><div class="m-meta-row"><span>👤 ${esc(item.user)}</span><span>🌐 <span class="m-code">${esc(item.source)}</span></span></div></div>`;
