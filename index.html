@@ -49,13 +49,17 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif; }
+
     html, body {
-      margin: 0; padding: 0; width: 100%; max-width: 100vw;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
       min-height: 100%;
-      background: #040a12; /* ការពារកុំឱ្យលេចពណ៌សនៅគែមក្រោម iPhone */
+      background: var(--bg-page);
       color: var(--text);
       overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: none;
       transition: background 0.2s, color 0.2s;
     }
 
@@ -63,23 +67,34 @@
     #desktop-view iframe { width: 100%; height: 100%; border: none; display: block; }
 
     #mobile-app {
-      display: none; width: 100%; max-width: 100vw; min-height: 100vh;
-      padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-      background: var(--bg-page); overflow-x: hidden;
+      display: none;
+      width: 100%;
+      max-width: 100vw;
+      min-height: 100dvh;
+      padding-bottom: calc(82px + var(--safe-bottom));
+      background: var(--bg-page);
+      overflow-x: hidden;
     }
 
     /* ================= LOGIN SCREEN (ពេញអេក្រង់ គ្មានគែមស) ================= */
     #m-login-screen {
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      width: 100%; height: 100%; z-index: 100;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       padding: calc(16px + var(--safe-top)) 20px calc(16px + var(--safe-bottom));
       background:
         radial-gradient(circle at 18% 15%, rgba(13, 148, 136, 0.28) 0%, transparent 45%),
         radial-gradient(circle at 82% 85%, rgba(2, 132, 199, 0.25) 0%, transparent 48%),
         linear-gradient(160deg, #040a12 0%, #091826 55%, #040c14 100%);
-      color: #f8fafc; overflow: hidden; touch-action: none;
+      color: #f8fafc;
+      overflow: hidden;
+      touch-action: none;
     }
     .m-login-card {
       width: 100%; max-width: 340px; background: rgba(13, 27, 42, 0.85);
@@ -200,7 +215,12 @@
     .m-drawer-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(148, 163, 184, 0.16); }
 
     /* ================= CONTENT & CARDS ================= */
-    .m-content { padding: 14px 12px 10px; width: 100%; }
+    .m-content {
+      padding: 14px 12px 16px;
+      width: 100%;
+      touch-action: pan-y;
+      overscroll-behavior-y: contain;
+    }
     .m-page { display: none; width: 100%; }
     .m-page.active { display: block; animation: fadeIn 0.2s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -242,7 +262,6 @@
 
     .m-section-title { font-size: 13px; font-weight: 800; color: var(--text-2); margin: 4px 2px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-    /* Group Header for Department in List VPN */
     .m-group-header {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       margin: 14px 0 8px; padding: 9px 12px; border-radius: 12px;
@@ -258,7 +277,6 @@
       background: var(--bg-card); padding: 2px 9px; border-radius: 99px; white-space: nowrap;
     }
 
-    /* Load More Button (30 per batch) */
     .m-load-more {
       width: 100%; margin: 8px 0 12px; padding: 12px; border-radius: 12px;
       border: 1.5px dashed var(--primary); background: rgba(13, 148, 136, 0.12);
@@ -325,7 +343,7 @@
     .m-spinner { width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 10px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ================= FOOTER (Pinned strictly flush to bottom edge, reliable tap on iOS) ================= */
+    /* ================= FOOTER ================= */
     .m-bottom-nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -337,7 +355,7 @@
       grid-template-columns: repeat(5, 1fr);
       align-items: center;
       min-height: 60px;
-      padding: 6px 2px env(safe-area-inset-bottom, 0px);
+      padding: 6px 2px var(--safe-bottom);
       margin: 0;
       box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.14);
     }
@@ -449,7 +467,7 @@
             <label>ពាក្យសម្ងាត់ (Password)</label>
             <div class="m-input-wrap"><span class="m-input-ico">🔒</span><input id="m-password" type="password" required autocomplete="current-password" placeholder="បញ្ចូល Password"><button type="button" class="m-eye-btn" onclick="toggleMobilePass()">👁️</button></div>
           </div>
-          <!-- CAPTCHA BOX (លាក់សិន បង្ហាញតែពេលវាយខុស) -->
+          <!-- CAPTCHA BOX -->
           <div class="m-field" id="m-captcha-box" style="display:none;">
             <label>លេខផ្ទៀងផ្ទាត់សុវត្ថិភាព (Security Code)</label>
             <div class="m-captcha-row">
@@ -525,7 +543,6 @@
       </aside>
 
       <main class="m-content">
-        <!-- TAB 1: DEPT -->
         <section id="page-dept" class="m-page active">
           <div class="m-kpi-grid">
             <div class="m-kpi-card" style="--kpi-color:#e11d48;"><div class="m-kpi-label">ផ្នែកសរុប</div><div class="m-kpi-val" id="kpi-depts">0</div></div>
@@ -537,7 +554,6 @@
           <div id="dept-list-container"><div class="m-state"><div class="m-spinner"></div>កំពុងទាញទិន្នន័យ...</div></div>
         </section>
 
-        <!-- TAB 2: USERS -->
         <section id="page-users" class="m-page">
           <div class="m-filter-card">
             <div class="m-search-box"><span class="m-search-icon">🔍</span><input type="text" id="search-users" placeholder="ស្វែងរកឈ្មោះ ផ្នែក ឬ IP..." oninput="resetAndRender('users')"></div>
@@ -550,7 +566,6 @@
           <div id="users-list-container"><div class="m-state"><div class="m-spinner"></div>កំពុងទាញទិន្នន័យ...</div></div>
         </section>
 
-        <!-- TAB 3: LOGS -->
         <section id="page-logs" class="m-page">
           <div class="m-filter-card">
             <div class="m-search-box"><span class="m-search-icon">🔍</span><input type="text" id="search-logs" placeholder="ស្វែងរក User, ផ្នែក, IP, កាលបរិច្ឆេទ..." oninput="resetAndRender('logs')"></div>
@@ -559,7 +574,6 @@
           <div id="logs-list-container"><div class="m-state"><div class="m-spinner"></div>កំពុងទាញទិន្នន័យ...</div></div>
         </section>
 
-        <!-- TAB 4: LIST VPN -->
         <section id="page-listvpn" class="m-page">
           <div class="m-filter-card">
             <div class="m-search-box"><span class="m-search-icon">🔍</span><input type="text" id="search-lv" placeholder="ស្វែងរកឈ្មោះ Username ផ្នែក ទូរស័ព្ទ..." oninput="resetAndRender('listvpn')"></div>
@@ -577,7 +591,6 @@
           <div id="lv-list-container"><div class="m-state"><div class="m-spinner"></div>កំពុងទាញទិន្នន័យ...</div></div>
         </section>
 
-        <!-- TAB 5: ALERTS -->
         <section id="page-alerts" class="m-page">
           <div class="m-pills">
             <button class="m-pill active" onclick="setAlertTab('SECURITY', this)">🛡️ Security</button>
@@ -590,7 +603,6 @@
           <div id="alerts-list-container"><div class="m-state"><div class="m-spinner"></div>កំពុងទាញទិន្នន័យ...</div></div>
         </section>
 
-        <!-- TAB 6: ADMIN USERS -->
         <section id="page-adminUsers" class="m-page">
           <div class="m-kpi-grid-3">
             <div class="m-kpi-card" style="--kpi-color:#d97706;"><div class="m-kpi-label">គណនីសរុប</div><div class="m-kpi-val" id="admin-kpi-total">0</div></div>
@@ -616,7 +628,7 @@
     </div>
   </div>
 
-  <!-- MODAL 1: DEPT DETAIL -->
+  <!-- MODALS -->
   <div id="dept-modal" class="m-modal-overlay" onclick="if(event.target===this) closeModal('dept-modal')">
     <div class="m-modal-sheet">
       <div class="m-modal-handle"></div>
@@ -628,7 +640,6 @@
     </div>
   </div>
 
-  <!-- MODAL 2: EDIT VPN USER -->
   <div id="edit-modal" class="m-modal-overlay" onclick="if(event.target===this) closeModal('edit-modal')">
     <div class="m-modal-sheet">
       <div class="m-modal-handle"></div>
@@ -659,7 +670,6 @@
     </div>
   </div>
 
-  <!-- MODAL 3: ADD / EDIT ADMIN ACCOUNT -->
   <div id="admin-modal" class="m-modal-overlay" onclick="if(event.target===this) closeModal('admin-modal')">
     <div class="m-modal-sheet">
       <div class="m-modal-handle"></div>
@@ -734,7 +744,6 @@
 
     applyTheme(localStorage.getItem(THEME_KEY) || "light");
 
-    /* ================= CAPTCHA (បង្ហាញតែពេល Login ខុស) ================= */
     async function loadCaptcha() {
       const codeEl = document.getElementById("m-captcha-code");
       const inputEl = document.getElementById("m-captcha-input");
@@ -834,7 +843,6 @@
     function showLoginScreen() {
       document.getElementById("m-login-screen").style.display = "flex";
       document.getElementById("m-main-screen").style.display = "none";
-      document.body.style.overflow = "hidden";
       needCaptcha = false;
       currentCaptchaCode = "";
       document.getElementById("m-captcha-box").style.display = "none";
@@ -843,7 +851,7 @@
     }
     function showMainScreen(username, role) {
       document.getElementById("m-login-screen").style.display = "none";
-      document.getElementById("m-main-screen").style.display = "block"; document.body.style.overflow = "";
+      document.getElementById("m-main-screen").style.display = "block";
       document.getElementById("m-user-display").textContent = `${username}${role ? " • " + role : ""}`;
       document.getElementById("drawer-name").textContent = username;
       document.getElementById("drawer-role").textContent = role || "User";
@@ -859,7 +867,6 @@
       const captcha = (document.getElementById("m-captcha-input").value || "").trim();
       const btn = document.getElementById("m-login-btn"); const errBox = document.getElementById("m-login-err");
 
-      // ពិនិត្យ Captcha តែពេលធ្លាប់វាយខុស (needCaptcha === true)
       if (needCaptcha) {
         if (!currentCaptchaCode) {
           errBox.textContent = "សូមចុច 🔄 ដើម្បីទាញលេខផ្ទៀងផ្ទាត់ពី Server ជាមុនសិន។";
@@ -888,7 +895,6 @@
           localStorage.setItem(USER_KEY, JSON.stringify({ username: res.username, role: res.role }));
           showMainScreen(res.username, res.role);
         } else {
-          // ពេល Login ខុស -> បើកប្រអប់ Captcha និងទាញលេខពី Server
           needCaptcha = true;
           document.getElementById("m-captcha-box").style.display = "block";
           errBox.textContent = (res && res.message) || "ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។";
@@ -931,7 +937,6 @@
       renderDeptPage(); renderUsersPage(); renderLogsPage(); renderListVpnPage(); renderAlertsPage(); renderAdminUsersPage();
     }
 
-    /* ================= 1. DEPT (30 per batch) ================= */
     function renderDeptPage() {
       const container = document.getElementById("dept-list-container");
       if (!vpnReportData.length) { container.innerHTML = '<div class="m-state">មិនមានទិន្នន័យទេ</div>'; return; }
@@ -979,7 +984,6 @@
       document.getElementById("dept-modal").classList.add("open");
     }
 
-    /* ================= 2. USERS (30 per batch) ================= */
     function populateUsersDeptFilter() {
       const sel = document.getElementById("filter-users-dept");
       const depts = [...new Set(vpnReportData.map(r => r.dept || "មិនមានផ្នែក"))].sort();
@@ -1008,7 +1012,6 @@
         + loadMoreBtn("users", list.length);
     }
 
-    /* ================= 3. LOGS (30 per batch) ================= */
     function renderLogsPage() {
       const container = document.getElementById("logs-list-container");
       const q = (document.getElementById("search-logs").value || "").toLowerCase().trim();
@@ -1021,7 +1024,6 @@
         + loadMoreBtn("logs", filtered.length);
     }
 
-    /* ================= 4. LIST VPN (Grouped by Department Header + 30 per batch) ================= */
     function populateLvDeptFilter() {
       const sel = document.getElementById("filter-lv-dept"); const editSel = document.getElementById("edit-dept"); const cur = sel.value || "All";
       const allDepts = [...new Set([...(listVpnData.departments || []), ...((listVpnData.items || []).map(i => i.department || i.dept).filter(Boolean))])].sort();
@@ -1131,7 +1133,6 @@
       finally { btn.disabled = false; btn.textContent = "💾 រក្សាទុកការកែប្រែ (Save)"; }
     }
 
-    /* ================= 5. ALERTS (30 per batch) ================= */
     function setAlertTab(type, el) {
       currentAlertType = type;
       pageLimits.alerts = PAGE_SIZE;
@@ -1154,7 +1155,6 @@
       }).join("") + loadMoreBtn("alerts", filtered.length);
     }
 
-    /* ================= 6. ADMIN USERS ================= */
     function renderAdminUsersPage() {
       const container = document.getElementById("admin-users-container");
       const total = adminAccounts.length;
