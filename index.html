@@ -50,7 +50,7 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif; }
     html, body {
-      margin: 0; padding: 0; width: 100%; max-width: 100vw;
+      margin: 0; padding: 0; width: 100%; max-width: 100vw; height: 100%;
       background: var(--bg-page); color: var(--text);
       overflow-x: hidden; overscroll-behavior: none; transition: background 0.2s, color 0.2s;
     }
@@ -60,7 +60,7 @@
 
     #mobile-app {
       display: none; width: 100%; max-width: 100vw; min-height: 100dvh;
-      padding-bottom: calc(74px + var(--safe-bottom)); background: var(--bg-page); overflow-x: hidden;
+      padding-bottom: calc(68px + var(--safe-bottom)); background: var(--bg-page); overflow-x: hidden;
     }
 
     /* ================= LOGIN SCREEN ================= */
@@ -132,12 +132,11 @@
     }
     .m-login-footer { margin-top: 16px; text-align: center; font-size: 10.5px; color: #475569; font-weight: 600; }
 
-    /* ================= HEADER (Clear, no blur, safe spacing) ================= */
+    /* ================= HEADER ================= */
     #m-main-screen { display: none; width: 100%; }
     .m-header {
       position: sticky; top: 0; z-index: 30; width: 100%;
       padding: calc(14px + var(--safe-top)) 12px 12px;
-      background: #081523;
       background: linear-gradient(135deg, #07111b 0%, #0d1f30 100%);
       color: #fff; display: flex; align-items: center; justify-content: space-between;
       border-bottom: 1px solid rgba(45, 212, 191, 0.28);
@@ -319,13 +318,15 @@
     .m-spinner { width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 10px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ================= FOOTER (Pinned strictly to bottom edge) ================= */
+    /* ================= FOOTER (Pinned strictly flush to bottom edge) ================= */
     .m-bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; width: 100%; z-index: 50;
       background: var(--bg-nav); border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
-      padding: 6px 2px calc(6px + var(--safe-bottom));
-      margin: 0; box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.18);
+      min-height: 58px;
+      padding: 6px 2px max(6px, env(safe-area-inset-bottom));
+      margin: 0; transform: translateZ(0);
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.18);
     }
     .m-nav-item {
       width: 100%; min-width: 0; border: none; background: transparent;
@@ -397,7 +398,7 @@
     .m-btn-save:disabled { opacity: 0.6; }
 
     .m-toast {
-      position: fixed; bottom: calc(80px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: calc(76px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
       background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px;
       font-size: 12.5px; font-weight: 700; z-index: 120; display: none;
       box-shadow: 0 10px 25px rgba(0,0,0,0.35); border: 1px solid rgba(45,212,191,0.4);
@@ -431,12 +432,12 @@
             <label>ពាក្យសម្ងាត់ (Password)</label>
             <div class="m-input-wrap"><span class="m-input-ico">🔒</span><input id="m-password" type="password" required autocomplete="current-password" placeholder="បញ្ចូល Password"><button type="button" class="m-eye-btn" onclick="toggleMobilePass()">👁️</button></div>
           </div>
-          <!-- CAPTCHA BOX -->
-          <div class="m-field" id="m-captcha-box">
+          <!-- CAPTCHA BOX (លាក់សិន បង្ហាញតែពេលវាយខុស) -->
+          <div class="m-field" id="m-captcha-box" style="display:none;">
             <label>លេខផ្ទៀងផ្ទាត់សុវត្ថិភាព (Security Code)</label>
             <div class="m-captcha-row">
               <div id="m-captcha-code" class="m-captcha-code">----</div>
-              <input id="m-captcha-input" class="m-captcha-input" type="text" inputmode="numeric" required placeholder="បញ្ចូលលេខ" autocomplete="off">
+              <input id="m-captcha-input" class="m-captcha-input" type="text" inputmode="numeric" placeholder="បញ្ចូលលេខ" autocomplete="off">
               <button type="button" class="m-captcha-refresh" onclick="loadCaptcha()" title="ប្តូរលេខថ្មី">🔄</button>
             </div>
           </div>
@@ -704,6 +705,7 @@
     let alertsData = { securityAlerts: [], adminAlerts: [], configAlerts: [], totalCount: 0 };
     let currentAlertType = "SECURITY";
     let currentCaptchaCode = "";
+    let needCaptcha = false;
 
     let adminAccounts = [
       { username: "admin", fullName: "System Administrator", role: "Admin", status: "Active", permissions: ["ផ្នែក", "អ្នកប្រើ", "របាយការណ៍", "បញ្ជី VPN", "MikroTik Alerts", "កែបញ្ជី VPN", "Export", "Admin Users"], lastLogin: "Sat Dec 12 2026 16:47:38 GMT+0700" },
@@ -715,7 +717,7 @@
 
     applyTheme(localStorage.getItem(THEME_KEY) || "light");
 
-    /* ================= CAPTCHA (Strict Backend-Driven) ================= */
+    /* ================= CAPTCHA (បង្ហាញតែពេល Login ខុស) ================= */
     async function loadCaptcha() {
       const codeEl = document.getElementById("m-captcha-code");
       const inputEl = document.getElementById("m-captcha-input");
@@ -727,7 +729,6 @@
         if (res && res.code) {
           currentCaptchaCode = String(res.code);
           if (codeEl) codeEl.textContent = currentCaptchaCode;
-          if (errBox) errBox.style.display = "none";
           return;
         }
       } catch (e) {}
@@ -817,7 +818,11 @@
       document.getElementById("m-login-screen").style.display = "flex";
       document.getElementById("m-main-screen").style.display = "none";
       document.body.style.overflow = "hidden";
-      loadCaptcha();
+      needCaptcha = false;
+      currentCaptchaCode = "";
+      document.getElementById("m-captcha-box").style.display = "none";
+      document.getElementById("m-captcha-input").value = "";
+      document.getElementById("m-login-err").style.display = "none";
     }
     function showMainScreen(username, role) {
       document.getElementById("m-login-screen").style.display = "none";
@@ -837,31 +842,38 @@
       const captcha = (document.getElementById("m-captcha-input").value || "").trim();
       const btn = document.getElementById("m-login-btn"); const errBox = document.getElementById("m-login-err");
 
-      if (!currentCaptchaCode) {
-        errBox.textContent = "សូមចុច 🔄 ដើម្បីទាញលេខផ្ទៀងផ្ទាត់ពី Server ជាមុនសិន។";
-        errBox.style.display = "block";
-        return;
-      }
-      if (!captcha) {
-        errBox.textContent = "សូមបំពេញលេខផ្ទៀងផ្ទាត់សុវត្ថិភាពជាមុនសិន។";
-        errBox.style.display = "block";
-        return;
-      }
-      if (captcha !== currentCaptchaCode) {
-        errBox.textContent = "លេខផ្ទៀងផ្ទាត់សុវត្ថិភាពមិនត្រឹមត្រូវទេ។ សូមព្យាយាមម្តងទៀត។";
-        errBox.style.display = "block";
-        loadCaptcha();
-        return;
+      // ពិនិត្យ Captcha តែពេលធ្លាប់វាយខុស (needCaptcha === true)
+      if (needCaptcha) {
+        if (!currentCaptchaCode) {
+          errBox.textContent = "សូមចុច 🔄 ដើម្បីទាញលេខផ្ទៀងផ្ទាត់ពី Server ជាមុនសិន។";
+          errBox.style.display = "block";
+          return;
+        }
+        if (!captcha) {
+          errBox.textContent = "សូមបំពេញលេខផ្ទៀងផ្ទាត់សុវត្ថិភាពជាមុនសិន។";
+          errBox.style.display = "block";
+          return;
+        }
+        if (captcha !== currentCaptchaCode) {
+          errBox.textContent = "លេខផ្ទៀងផ្ទាត់សុវត្ថិភាពមិនត្រឹមត្រូវទេ។ សូមព្យាយាមម្តងទៀត។";
+          errBox.style.display = "block";
+          loadCaptcha();
+          return;
+        }
       }
 
       btn.disabled = true; btn.textContent = "កំពុងផ្ទៀងផ្ទាត់..."; errBox.style.display = "none";
       try {
         const res = await callApi("login", { username, password, captcha });
         if (res && res.success && res.token) {
+          needCaptcha = false;
           localStorage.setItem(TOKEN_KEY, res.token);
           localStorage.setItem(USER_KEY, JSON.stringify({ username: res.username, role: res.role }));
           showMainScreen(res.username, res.role);
         } else {
+          // ពេល Login ខុស -> បើកប្រអប់ Captcha និងទាញលេខពី Server
+          needCaptcha = true;
+          document.getElementById("m-captcha-box").style.display = "block";
           errBox.textContent = (res && res.message) || "ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។";
           errBox.style.display = "block";
           loadCaptcha();
