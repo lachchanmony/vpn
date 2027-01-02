@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
-  <title>VPN Security App</title>
+  <title>VPN​ Security App</title>
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -19,7 +19,7 @@
       --bg-page: #f4f7fb;
       --bg-card: #ffffff;
       --bg-input: #f8fafc;
-      --bg-nav: rgba(255, 255, 255, 0.98);
+      --bg-nav: #ffffff;
       --primary: #0d9488;
       --primary-dark: #0f766e;
       --primary-soft: #f0fdfa;
@@ -39,7 +39,7 @@
       --bg-page: #060d15;
       --bg-card: #0f1b28;
       --bg-input: #152434;
-      --bg-nav: rgba(11, 22, 34, 0.98);
+      --bg-nav: #0b1622;
       --text: #f1f5f9;
       --text-2: #cbd5e1;
       --muted: #94a3b8;
@@ -60,7 +60,7 @@
 
     #mobile-app {
       display: none; width: 100%; max-width: 100vw; min-height: 100dvh;
-      padding-bottom: calc(86px + var(--safe-bottom)); background: var(--bg-page); overflow-x: hidden;
+      padding-bottom: calc(74px + var(--safe-bottom)); background: var(--bg-page); overflow-x: hidden;
     }
 
     /* ================= LOGIN SCREEN ================= */
@@ -75,8 +75,7 @@
       color: #f8fafc; overflow: hidden; touch-action: none;
     }
     .m-login-card {
-      width: 100%; max-width: 340px; background: rgba(13, 27, 42, 0.78);
-      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      width: 100%; max-width: 340px; background: rgba(13, 27, 42, 0.85);
       border: 1px solid rgba(94, 234, 212, 0.2); border-radius: 24px;
       padding: 26px 20px 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
@@ -112,39 +111,41 @@
     }
     .m-login-footer { margin-top: 16px; text-align: center; font-size: 10.5px; color: #475569; font-weight: 600; }
 
-    /* ================= HEADER ================= */
+    /* ================= HEADER (Clear, no blur, safe spacing) ================= */
     #m-main-screen { display: none; width: 100%; }
     .m-header {
       position: sticky; top: 0; z-index: 30; width: 100%;
-      padding: calc(10px + var(--safe-top)) 12px 10px;
-      background: linear-gradient(135deg, var(--bg-navy) 0%, var(--bg-navy-2) 100%);
+      padding: calc(14px + var(--safe-top)) 12px 12px;
+      background: #081523;
+      background: linear-gradient(135deg, #07111b 0%, #0d1f30 100%);
       color: #fff; display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid rgba(45, 212, 191, 0.22); box-shadow: 0 6px 20px rgba(7, 17, 27, 0.22);
+      border-bottom: 1px solid rgba(45, 212, 191, 0.28);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
     }
-    .m-header-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .m-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .m-icon-btn {
-      width: 35px; height: 35px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.24);
-      background: rgba(255, 255, 255, 0.08); color: #f1f5f9; display: flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(255, 255, 255, 0.1); color: #f8fafc; display: flex; align-items: center; justify-content: center;
       cursor: pointer; font-size: 15px; flex-shrink: 0;
     }
-    .m-icon-btn.logout-btn { color: #fda4af; border-color: rgba(244, 63, 94, 0.35); background: rgba(225, 29, 72, 0.15); }
-    .m-header-title { font-size: 14.5px; font-weight: 800; line-height: 1.2; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .m-header-sub { font-size: 10.5px; color: #5eead4; font-weight: 600; margin-top: 1px; }
+    .m-icon-btn.logout-btn { color: #fda4af; border-color: rgba(244, 63, 94, 0.4); background: rgba(225, 29, 72, 0.18); }
+    .m-header-title { font-size: 15px; font-weight: 800; line-height: 1.25; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m-header-sub { font-size: 11px; color: #5eead4; font-weight: 600; margin-top: 1px; }
     .m-header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     /* ================= SIDEBAR DRAWER ================= */
     .m-drawer-overlay {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(4px);
-      z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65);
+      z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
     }
     .m-drawer-overlay.open { opacity: 1; pointer-events: auto; }
     .m-drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 290px; max-width: 84vw;
+      position: fixed; top: 0; left: 0; bottom: 0; width: 286px; max-width: 84vw;
       background: var(--bg-navy); color: #f8fafc; z-index: 70;
-      transform: translateX(-100%); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateX(-100%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex; flex-direction: column;
       padding: calc(18px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
-      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45); overflow-y: auto;
+      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.5); overflow-y: auto;
     }
     .m-drawer.open { transform: translateX(0); }
     .m-drawer-head {
@@ -213,6 +214,31 @@
     .m-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .m-section-title { font-size: 13px; font-weight: 800; color: var(--text-2); margin: 4px 2px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    /* Group Header for Department in List VPN */
+    .m-group-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 14px 0 8px; padding: 9px 12px; border-radius: 12px;
+      background: linear-gradient(90deg, rgba(13, 148, 136, 0.2), rgba(2, 132, 199, 0.1));
+      border-left: 4px solid var(--primary); color: var(--text); font-size: 13px; font-weight: 800;
+    }
+    body.dark .m-group-header {
+      background: linear-gradient(90deg, rgba(13, 148, 136, 0.28), rgba(2, 132, 199, 0.16));
+      color: #f1f5f9;
+    }
+    .m-group-count {
+      font-size: 11px; font-weight: 800; color: var(--primary-dark);
+      background: var(--bg-card); padding: 2px 9px; border-radius: 99px; white-space: nowrap;
+    }
+
+    /* Load More Button (30 per batch) */
+    .m-load-more {
+      width: 100%; margin: 8px 0 12px; padding: 12px; border-radius: 12px;
+      border: 1.5px dashed var(--primary); background: rgba(13, 148, 136, 0.12);
+      color: var(--primary-dark); font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .m-load-more:active { transform: scale(0.98); }
+
     .m-card {
       background: var(--bg-card); border-radius: 16px; padding: 13px 14px; margin-bottom: 10px;
       border: 1px solid var(--border); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform 0.12s;
@@ -263,34 +289,32 @@
       border: 1px solid rgba(225, 29, 72, 0.4); background: rgba(225, 29, 72, 0.14);
       color: #f43f5e; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
-
     .m-admin-avatar {
       width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 800; color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff;
     }
 
     .m-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13px; font-weight: 700; }
     .m-spinner { width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 10px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ================= FOOTER ================= */
+    /* ================= FOOTER (Pinned strictly to bottom edge) ================= */
     .m-bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; width: 100%; z-index: 50;
-      background: var(--bg-nav); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
-      align-items: center; padding: 8px 4px calc(10px + var(--safe-bottom));
-      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.16);
+      background: var(--bg-nav); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+      padding: 6px 2px calc(6px + var(--safe-bottom));
+      margin: 0; box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.18);
     }
     .m-nav-item {
       width: 100%; min-width: 0; border: none; background: transparent;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; padding: 4px 0; color: var(--muted); font-size: 11.5px; font-weight: 700;
+      gap: 3px; padding: 2px 0; color: var(--muted); font-size: 11px; font-weight: 700;
       cursor: pointer; position: relative; white-space: nowrap;
     }
-    .m-nav-ico { font-size: 21px; line-height: 1; padding: 6px 14px; border-radius: 99px; transition: 0.2s; }
+    .m-nav-ico { font-size: 20px; line-height: 1; padding: 5px 14px; border-radius: 99px; transition: 0.2s; }
     .m-nav-item.active { color: var(--primary-dark); }
-    .m-nav-item.active .m-nav-ico { background: rgba(13, 148, 136, 0.2); }
+    .m-nav-item.active .m-nav-ico { background: rgba(13, 148, 136, 0.22); }
     .m-nav-dot {
       position: absolute; top: 0; right: 12%; background: var(--danger); color: #fff;
       font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 99px; display: none;
@@ -299,7 +323,6 @@
     /* ================= MODALS ================= */
     .m-modal-overlay {
       position: fixed; inset: 0; z-index: 90; background: rgba(2, 6, 23, 0.68);
-      backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
       display: none; align-items: flex-end; justify-content: center;
     }
     .m-modal-overlay.open { display: flex; animation: fadeIn 0.18s ease; }
@@ -353,17 +376,11 @@
     .m-btn-save:disabled { opacity: 0.6; }
 
     .m-toast {
-      position: fixed; bottom: calc(92px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: calc(80px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
       background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px;
       font-size: 12.5px; font-weight: 700; z-index: 120; display: none;
       box-shadow: 0 10px 25px rgba(0,0,0,0.35); border: 1px solid rgba(45,212,191,0.4);
     }
-
-    .m-iframe-box {
-      width: 100%; height: calc(100dvh - 150px - var(--safe-top) - var(--safe-bottom));
-      border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: #fff;
-    }
-    .m-iframe-box iframe { width: 100%; height: 100%; border: none; display: block; }
   </style>
 </head>
 <body>
@@ -396,7 +413,7 @@
           <div id="m-login-err" class="m-error-box"></div>
           <button id="m-login-btn" type="submit" class="m-btn-login">ចូលប្រើប្រាស់ (Login)</button>
         </form>
-        <div class="m-login-footer">Secured Enterprise Access • v2.2</div>
+        <div class="m-login-footer">Secured Enterprise Access • v2.3</div>
       </div>
     </div>
 
@@ -449,9 +466,6 @@
           <span class="m-drawer-item-left"><span>🔐</span> <span>គ្រប់គ្រងគណនី</span></span>
           <span class="m-badge badge-teal" id="drawer-admin-count">0</span>
         </button>
-        <button class="m-drawer-item" data-tab="fullweb" onclick="switchMobileTab('fullweb'); toggleDrawer(false);">
-          <span class="m-drawer-item-left"><span>🌐</span> <span>បើកទម្រង់ Web ពេញលេញ</span></span>
-        </button>
         <button class="m-drawer-item" onclick="toggleTheme(); toggleDrawer(false);">
           <span class="m-drawer-item-left"><span id="drawer-theme-ico">🌙</span> <span id="drawer-theme-text">ប្តូរទៅផ្ទាំងយប់ (Dark)</span></span>
         </button>
@@ -478,10 +492,10 @@
         <!-- TAB 2: USERS -->
         <section id="page-users" class="m-page">
           <div class="m-filter-card">
-            <div class="m-search-box"><span class="m-search-icon">🔍</span><input type="text" id="search-users" placeholder="ស្វែងរកឈ្មោះ ផ្នែក ឬ IP..." oninput="renderUsersPage()"></div>
+            <div class="m-search-box"><span class="m-search-icon">🔍</span><input type="text" id="search-users" placeholder="ស្វែងរកឈ្មោះ ផ្នែក ឬ IP..." oninput="resetAndRender('users')"></div>
             <div class="m-select-row">
-              <select id="filter-users-dept" class="m-select" onchange="renderUsersPage()"><option value="All">🏢 គ្រប់ផ្នែក</option></select>
-              <select id="sort-users" class="m-select" onchange="renderUsersPage()"><option value="count">ចំនួនភ្ជាប់ច្រើន</option><option value="mins">រយៈពេលច្រើន</option></select>
+              <select id="filter-users-dept" class="m-select" onchange="resetAndRender('users')"><option value="All">🏢 គ្រប់ផ្នែក</option></select>
+              <select id="sort-users" class="m-select" onchange="resetAndRender('users')"><option value="count">ចំនួនភ្ជាប់ច្រើន</option><option value="mins">រយៈពេលច្រើន</option></select>
             </div>
           </div>
           <div class="m-section-title"><span>👥 បុគ្គលិកប្រើប្រាស់ VPN</span><span id="users-count-label" style="color:var(--primary-dark);">0 នាក់</span></div>
@@ -491,7 +505,7 @@
         <!-- TAB 3: LOGS -->
         <section id="page-logs" class="m-page">
           <div class="m-filter-card">
-            <div class="m-search-box"><span class="m-search-icon">🔍</span><input type="text" id="search-logs" placeholder="ស្វែងរក User, ផ្នែក, IP, កាលបរិច្ឆេទ..." oninput="renderLogsPage()"></div>
+            <div class="m-search-box"><span class="m-search-icon">🔍</span><input type="text" id="search-logs" placeholder="ស្វែងរក User, ផ្នែក, IP, កាលបរិច្ឆេទ..." oninput="resetAndRender('logs')"></div>
           </div>
           <div class="m-section-title"><span>📊 របាយការណ៍ប្រវត្តិភ្ជាប់ VPN</span><span id="logs-count-label" style="color:var(--primary-dark);">0 កំណត់ត្រា</span></div>
           <div id="logs-list-container"><div class="m-state"><div class="m-spinner"></div>កំពុងទាញទិន្នន័យ...</div></div>
@@ -500,10 +514,10 @@
         <!-- TAB 4: LIST VPN -->
         <section id="page-listvpn" class="m-page">
           <div class="m-filter-card">
-            <div class="m-search-box"><span class="m-search-icon">🔍</span><input type="text" id="search-lv" placeholder="ស្វែងរកឈ្មោះ Username ផ្នែក ទូរស័ព្ទ..." oninput="renderListVpnPage()"></div>
+            <div class="m-search-box"><span class="m-search-icon">🔍</span><input type="text" id="search-lv" placeholder="ស្វែងរកឈ្មោះ Username ផ្នែក ទូរស័ព្ទ..." oninput="resetAndRender('listvpn')"></div>
             <div class="m-select-row">
-              <select id="filter-lv-dept" class="m-select" onchange="renderListVpnPage()"><option value="All">🏢 គ្រប់ផ្នែក</option></select>
-              <select id="filter-lv-status" class="m-select" onchange="renderListVpnPage()">
+              <select id="filter-lv-dept" class="m-select" onchange="resetAndRender('listvpn')"><option value="All">🏢 គ្រប់ផ្នែក</option></select>
+              <select id="filter-lv-status" class="m-select" onchange="resetAndRender('listvpn')">
                 <option value="All">📌 គ្រប់ស្ថានភាព</option>
                 <option value="active">✅ បានភ្ជាប់</option>
                 <option value="pending">⏳ មិនទាន់ភ្ជាប់</option>
@@ -523,12 +537,12 @@
             <button class="m-pill" onclick="setAlertTab('CONFIG', this)">⚙️ Config Change</button>
           </div>
           <div class="m-filter-card">
-            <div class="m-search-box"><span class="m-search-icon">🔍</span><input type="text" id="search-alerts" placeholder="ស្វែងរក Router, User, IP, Reason..." oninput="renderAlertsPage()"></div>
+            <div class="m-search-box"><span class="m-search-icon">🔍</span><input type="text" id="search-alerts" placeholder="ស្វែងរក Router, User, IP, Reason..." oninput="resetAndRender('alerts')"></div>
           </div>
           <div id="alerts-list-container"><div class="m-state"><div class="m-spinner"></div>កំពុងទាញទិន្នន័យ...</div></div>
         </section>
 
-        <!-- TAB 6: ADMIN USERS (គ្រប់គ្រងគណនី & សិទ្ធិប្រើប្រាស់) -->
+        <!-- TAB 6: ADMIN USERS -->
         <section id="page-adminUsers" class="m-page">
           <div class="m-kpi-grid-3">
             <div class="m-kpi-card" style="--kpi-color:#d97706;"><div class="m-kpi-label">គណនីសរុប</div><div class="m-kpi-val" id="admin-kpi-total">0</div></div>
@@ -540,13 +554,6 @@
             <button class="m-btn-add" onclick="openAdminUserModal(-1)">➕ បន្ថែមគណនីថ្មី</button>
           </div>
           <div id="admin-users-container"><div class="m-state"><div class="m-spinner"></div>កំពុងផ្ទុកបញ្ជីគណនី...</div></div>
-        </section>
-
-        <!-- TAB 7: FULL WEB -->
-        <section id="page-fullweb" class="m-page">
-          <div class="m-iframe-box">
-            <iframe src="https://script.google.com/macros/s/AKfycbyC6joXUyVjpdEJrs-IsHkx_1fcBl71ybhceNK17Eh-CE4Zb79xB-DRrtjPqA_WLmLE/exec" allowfullscreen></iframe>
-          </div>
         </section>
       </main>
 
@@ -604,7 +611,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: ADD / EDIT ADMIN ACCOUNT & PERMISSIONS -->
+  <!-- MODAL 3: ADD / EDIT ADMIN ACCOUNT -->
   <div id="admin-modal" class="m-modal-overlay" onclick="if(event.target===this) closeModal('admin-modal')">
     <div class="m-modal-sheet">
       <div class="m-modal-handle"></div>
@@ -647,18 +654,19 @@
     const THEME_KEY = "ks_vpn_theme";
     const SEEN_ALERTS_KEY = "ks_vpn_seen_alerts";
 
+    const PAGE_SIZE = 30;
+    let pageLimits = { dept: PAGE_SIZE, users: PAGE_SIZE, logs: PAGE_SIZE, listvpn: PAGE_SIZE, alerts: PAGE_SIZE };
+
     const PAGE_TITLES = {
       dept: "ផ្នែកប្រើប្រាស់ (Dept)",
       users: "អ្នកប្រើប្រាស់ (Users)",
       logs: "របាយការណ៍ (Logs)",
       listvpn: "បញ្ជីឈ្មោះ VPN",
       alerts: "MikroTik Alerts",
-      adminUsers: "គ្រប់គ្រងគណនី",
-      fullweb: "ទម្រង់ Web ពេញលេញ"
+      adminUsers: "គ្រប់គ្រងគណនី"
     };
 
     const ALL_PERMS = ["ផ្នែក", "អ្នកប្រើ", "របាយការណ៍", "បញ្ជី VPN", "MikroTik Alerts", "កែបញ្ជី VPN", "Export", "Admin Users"];
-
     const AVATAR_COLORS = ["#0d9488", "#0284c7", "#0891b2", "#d97706", "#6366f1", "#e11d48"];
 
     let vpnReportData = [];
@@ -666,7 +674,6 @@
     let alertsData = { securityAlerts: [], adminAlerts: [], configAlerts: [], totalCount: 0 };
     let currentAlertType = "SECURITY";
 
-    // Default accounts matching your Apps Script screenshot; updates automatically if API returns adminUsers
     let adminAccounts = [
       { username: "admin", fullName: "System Administrator", role: "Admin", status: "Active", permissions: ["ផ្នែក", "អ្នកប្រើ", "របាយការណ៍", "បញ្ជី VPN", "MikroTik Alerts", "កែបញ្ជី VPN", "Export", "Admin Users"], lastLogin: "Sat Dec 12 2026 16:47:38 GMT+0700" },
       { username: "chanmony", fullName: "lach chanmony", role: "Admin", status: "Active", permissions: ["ផ្នែក", "អ្នកប្រើ", "របាយការណ៍", "បញ្ជី VPN", "MikroTik Alerts", "Export", "Admin Users"], lastLogin: "Sat Jan 02 2027 16:20:11 GMT+0700" },
@@ -676,6 +683,31 @@
     ];
 
     applyTheme(localStorage.getItem(THEME_KEY) || "light");
+
+    function resetAndRender(tab) {
+      pageLimits[tab] = PAGE_SIZE;
+      if (tab === "dept") renderDeptPage();
+      else if (tab === "users") renderUsersPage();
+      else if (tab === "logs") renderLogsPage();
+      else if (tab === "listvpn") renderListVpnPage();
+      else if (tab === "alerts") renderAlertsPage();
+    }
+
+    function loadMore(tab) {
+      pageLimits[tab] += PAGE_SIZE;
+      if (tab === "dept") renderDeptPage();
+      else if (tab === "users") renderUsersPage();
+      else if (tab === "logs") renderLogsPage();
+      else if (tab === "listvpn") renderListVpnPage();
+      else if (tab === "alerts") renderAlertsPage();
+    }
+
+    function loadMoreBtn(tab, total) {
+      if (total <= pageLimits[tab]) return "";
+      const remain = total - pageLimits[tab];
+      const next = Math.min(PAGE_SIZE, remain);
+      return `<button type="button" class="m-load-more" onclick="loadMore('${tab}')">⬇️ បង្ហាញបន្ថែម ${next} ទៀត (នៅសល់ ${remain})</button>`;
+    }
 
     function showToast(msg) {
       const t = document.getElementById("m-toast");
@@ -783,6 +815,7 @@
       renderDeptPage(); renderUsersPage(); renderLogsPage(); renderListVpnPage(); renderAlertsPage(); renderAdminUsersPage();
     }
 
+    /* ================= 1. DEPT (30 per batch) ================= */
     function renderDeptPage() {
       const container = document.getElementById("dept-list-container");
       if (!vpnReportData.length) { container.innerHTML = '<div class="m-state">មិនមានទិន្នន័យទេ</div>'; return; }
@@ -800,7 +833,9 @@
       document.getElementById("kpi-duration").textContent = `${Math.floor(totalMins/60)} ម៉ោង ${totalMins%60} នាទី`;
       document.getElementById("dept-count-label").textContent = depts.length + " ផ្នែក";
       const maxCount = deptMap[depts[0]] ? deptMap[depts[0]].count : 1;
-      container.innerHTML = depts.map(d => {
+
+      const shown = depts.slice(0, pageLimits.dept);
+      container.innerHTML = shown.map(d => {
         const item = deptMap[d];
         const pct = ((item.count / vpnReportData.length) * 100).toFixed(1);
         const barPct = Math.max(6, Math.round((item.count / maxCount) * 100));
@@ -809,7 +844,7 @@
           <div class="m-meta-row"><span>👥 ${item.users.size} នាក់</span><span>📊 ${pct}%</span><span style="margin-left:auto;color:var(--accent);">ចុចមើលលម្អិត ›</span></div>
           <div class="m-progress"><div class="m-progress-bar" style="width:${barPct}%"></div></div>
         </div>`;
-      }).join("");
+      }).join("") + loadMoreBtn("dept", depts.length);
     }
 
     function openDeptModal(deptName) {
@@ -828,6 +863,7 @@
       document.getElementById("dept-modal").classList.add("open");
     }
 
+    /* ================= 2. USERS (30 per batch) ================= */
     function populateUsersDeptFilter() {
       const sel = document.getElementById("filter-users-dept");
       const depts = [...new Set(vpnReportData.map(r => r.dept || "មិនមានផ្នែក"))].sort();
@@ -845,20 +881,31 @@
         if (!userMap[u]) userMap[u] = { user: u, dept: d, count: 0, mins: 0, lastIp: r.sourceIp || "-" };
         userMap[u].count++; userMap[u].mins += (r.totalMins || 0); if (r.sourceIp) userMap[u].lastIp = r.sourceIp;
       });
-      const list = Object.values(userMap).filter(u => !q || u.user.toLowerCase().includes(q) || u.dept.toLowerCase().includes(q) || u.lastIp.toLowerCase().includes(q)).sort((a, b) => sortBy === "mins" ? b.mins - a.mins : b.count - a.count);
+      const list = Object.values(userMap)
+        .filter(u => !q || u.user.toLowerCase().includes(q) || u.dept.toLowerCase().includes(q) || u.lastIp.toLowerCase().includes(q))
+        .sort((a, b) => sortBy === "mins" ? b.mins - a.mins : b.count - a.count);
       document.getElementById("users-count-label").textContent = list.length + " នាក់";
-      container.innerHTML = !list.length ? '<div class="m-state">រកមិនឃើញបុគ្គលិកទេ</div>' :
-        list.slice(0, 100).map(u => `<div class="m-card"><div class="m-card-top"><div><div class="m-card-title">${esc(u.user)}</div><span class="m-dept-tag">🏢 ${esc(u.dept)}</span></div><span class="m-badge badge-blue">${u.count} ដង</span></div><div class="m-meta-row"><span>⏱️ ${Math.floor(u.mins/60)}ម៉ ${u.mins%60}នាទី</span><span>🌐 <span class="m-code">${esc(u.lastIp)}</span></span></div></div>`).join("");
+      if (!list.length) { container.innerHTML = '<div class="m-state">រកមិនឃើញបុគ្គលិកទេ</div>'; return; }
+
+      const shown = list.slice(0, pageLimits.users);
+      container.innerHTML = shown.map(u => `<div class="m-card"><div class="m-card-top"><div><div class="m-card-title">${esc(u.user)}</div><span class="m-dept-tag">🏢 ${esc(u.dept)}</span></div><span class="m-badge badge-blue">${u.count} ដង</span></div><div class="m-meta-row"><span>⏱️ ${Math.floor(u.mins/60)}ម៉ ${u.mins%60}នាទី</span><span>🌐 <span class="m-code">${esc(u.lastIp)}</span></span></div></div>`).join("")
+        + loadMoreBtn("users", list.length);
     }
+
+    /* ================= 3. LOGS (30 per batch) ================= */
     function renderLogsPage() {
       const container = document.getElementById("logs-list-container");
       const q = (document.getElementById("search-logs").value || "").toLowerCase().trim();
       const filtered = vpnReportData.filter(r => !q || [r.user, r.dept, r.sourceIp, r.loginTime].join(" ").toLowerCase().includes(q)).slice().reverse();
       document.getElementById("logs-count-label").textContent = filtered.length + " កំណត់ត្រា";
-      container.innerHTML = !filtered.length ? '<div class="m-state">មិនមានប្រវត្តិភ្ជាប់ទេ</div>' :
-        filtered.slice(0, 80).map(r => `<div class="m-card"><div class="m-card-top"><div><div class="m-card-title">${esc(r.user || "Unknown")}</div><span class="m-dept-tag">🏢 ${esc(r.dept || "មិនមានផ្នែក")}</span></div><span class="m-badge badge-slate">${esc(r.totalMins || 0)} នាទី</span></div><div class="m-meta-row"><span>🕒 ${esc(r.loginTime || "-")}</span><span>🌐 <span class="m-code">${esc(r.sourceIp || "-")}</span></span></div></div>`).join("");
+      if (!filtered.length) { container.innerHTML = '<div class="m-state">មិនមានប្រវត្តិភ្ជាប់ទេ</div>'; return; }
+
+      const shown = filtered.slice(0, pageLimits.logs);
+      container.innerHTML = shown.map(r => `<div class="m-card"><div class="m-card-top"><div><div class="m-card-title">${esc(r.user || "Unknown")}</div><span class="m-dept-tag">🏢 ${esc(r.dept || "មិនមានផ្នែក")}</span></div><span class="m-badge badge-slate">${esc(r.totalMins || 0)} នាទី</span></div><div class="m-meta-row"><span>🕒 ${esc(r.loginTime || "-")}</span><span>🌐 <span class="m-code">${esc(r.sourceIp || "-")}</span></span></div></div>`).join("")
+        + loadMoreBtn("logs", filtered.length);
     }
 
+    /* ================= 4. LIST VPN (Grouped by Department Header + 30 per batch) ================= */
     function populateLvDeptFilter() {
       const sel = document.getElementById("filter-lv-dept"); const editSel = document.getElementById("edit-dept"); const cur = sel.value || "All";
       const allDepts = [...new Set([...(listVpnData.departments || []), ...((listVpnData.items || []).map(i => i.department || i.dept).filter(Boolean))])].sort();
@@ -866,13 +913,16 @@
       if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
       if (editSel) editSel.innerHTML = allDepts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
     }
+
     function renderListVpnPage() {
       const container = document.getElementById("lv-list-container");
       const dept = document.getElementById("filter-lv-dept").value;
       const stFilter = document.getElementById("filter-lv-status").value;
       const q = (document.getElementById("search-lv").value || "").toLowerCase().trim();
+
       const items = (listVpnData.items || []).map((it, idx) => ({ ...it, _idx: idx })).filter(item => {
-        const dName = item.department || item.dept || "មិនមានផ្នែក"; if (dept !== "All" && dName !== dept) return false;
+        const dName = item.department || item.dept || "មិនមានផ្នែក";
+        if (dept !== "All" && dName !== dept) return false;
         const st = (item.status || "មិនទាន់ភ្ជាប់").toLowerCase();
         if (stFilter === "active" && !(st.includes("បានភ្ជាប់") || st === "active")) return false;
         if (stFilter === "pending" && !st.includes("មិនទាន់")) return false;
@@ -880,13 +930,51 @@
         if (!q) return true;
         return [item.khmerName, item.latinName, item.username, dName, item.hospitalId, item.phone, item.position].join(" ").toLowerCase().includes(q);
       });
+
       document.getElementById("lv-count-label").textContent = items.length + " នាក់";
-      container.innerHTML = !items.length ? '<div class="m-state">មិនមានទិន្នន័យបញ្ជី VPN ទេ</div>' :
-        items.slice(0, 120).map(item => {
-          let badgeCls = "badge-amber"; const st = item.status || "មិនទាន់ភ្ជាប់"; const dName = item.department || item.dept || "មិនមានផ្នែក";
-          if (st.includes("បានភ្ជាប់") || st.toLowerCase() === "active") badgeCls = "badge-green"; else if (st.includes("ផ្អាក")) badgeCls = "badge-red";
-          return `<div class="m-card"><div class="m-card-top"><div style="min-width:0;"><div class="m-card-title">${esc(item.khmerName || item.latinName || "-")}</div><div class="m-card-sub">${esc(item.position || "-")}</div><span class="m-dept-tag">🏢 ${esc(dName)}</span></div><span class="m-badge ${badgeCls}">${esc(st)}</span></div><div class="m-meta-row"><span>👤 <span class="m-code">${esc(item.username || "-")}</span></span>${item.phone ? `<span>📞 ${esc(item.phone)}</span>` : ""}<button type="button" class="m-btn-edit-inline" onclick="openEditUserModal(${item._idx})">✏️ កែប្រែ</button></div></div>`;
-        }).join("");
+      if (!items.length) { container.innerHTML = '<div class="m-state">មិនមានទិន្នន័យបញ្ជី VPN ទេ</div>'; return; }
+
+      // Count total users per department from filtered items
+      const totalByDept = {};
+      items.forEach(it => {
+        const dName = it.department || it.dept || "មិនមានផ្នែក";
+        totalByDept[dName] = (totalByDept[dName] || 0) + 1;
+      });
+
+      // Paginate 30 items at a time
+      const shown = items.slice(0, pageLimits.listvpn);
+
+      // Group shown items by department name preserving order
+      let html = "";
+      let lastDept = null;
+      shown.forEach(item => {
+        const dName = item.department || item.dept || "មិនមានផ្នែក";
+        if (dName !== lastDept) {
+          html += `<div class="m-group-header"><span>🏢 ${esc(dName)}</span><span class="m-group-count">${totalByDept[dName]} នាក់</span></div>`;
+          lastDept = dName;
+        }
+        let badgeCls = "badge-amber";
+        const st = item.status || "មិនទាន់ភ្ជាប់";
+        if (st.includes("បានភ្ជាប់") || st.toLowerCase() === "active") badgeCls = "badge-green";
+        else if (st.includes("ផ្អាក")) badgeCls = "badge-red";
+
+        html += `<div class="m-card" style="cursor:default;">
+          <div class="m-card-top">
+            <div style="min-width:0;">
+              <div class="m-card-title">${esc(item.khmerName || item.latinName || "-")}</div>
+              <div class="m-card-sub">${esc(item.position || "-")}</div>
+            </div>
+            <span class="m-badge ${badgeCls}">${esc(st)}</span>
+          </div>
+          <div class="m-meta-row">
+            <span>👤 <span class="m-code">${esc(item.username || "-")}</span></span>
+            ${item.phone ? `<span>📞 ${esc(item.phone)}</span>` : ""}
+            <button type="button" class="m-btn-edit-inline" onclick="openEditUserModal(${item._idx})">✏️ កែប្រែ</button>
+          </div>
+        </div>`;
+      });
+
+      container.innerHTML = html + loadMoreBtn("listvpn", items.length);
     }
 
     function openEditUserModal(idx) {
@@ -930,7 +1018,30 @@
       finally { btn.disabled = false; btn.textContent = "💾 រក្សាទុកការកែប្រែ (Save)"; }
     }
 
-    /* ================= ADMIN USERS & PERMISSIONS PAGE ================= */
+    /* ================= 5. ALERTS (30 per batch) ================= */
+    function setAlertTab(type, el) {
+      currentAlertType = type;
+      pageLimits.alerts = PAGE_SIZE;
+      document.querySelectorAll(".m-pill").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      renderAlertsPage();
+    }
+    function renderAlertsPage() {
+      const container = document.getElementById("alerts-list-container");
+      const q = (document.getElementById("search-alerts").value || "").toLowerCase().trim();
+      let list = currentAlertType === "SECURITY" ? (alertsData.securityAlerts || []) : currentAlertType === "ADMIN" ? (alertsData.adminAlerts || []) : (alertsData.configAlerts || []);
+      const filtered = list.filter(it => !q || Object.values(it).join(" ").toLowerCase().includes(q)).slice().reverse();
+      if (!filtered.length) { container.innerHTML = '<div class="m-state">មិនមាន Alert ទេ</div>'; return; }
+
+      const shown = filtered.slice(0, pageLimits.alerts);
+      container.innerHTML = shown.map(item => {
+        if (currentAlertType === "SECURITY") return `<div class="m-card"><div class="m-card-top"><div class="m-card-title">${esc(item.router)}</div><span class="m-badge badge-red">${esc(item.reason)}</span></div><div class="m-card-sub">🕒 ${esc(item.time)}</div><div class="m-meta-row"><span>👤 ${esc(item.user)}</span><span>🌐 <span class="m-code">${esc(item.source)}</span></span></div></div>`;
+        if (currentAlertType === "ADMIN") return `<div class="m-card"><div class="m-card-top"><div class="m-card-title">${esc(item.user)} • ${esc(item.router)}</div><span class="m-badge badge-blue">${esc(item.status)}</span></div><div class="m-card-sub">🕒 ${esc(item.time)} • ${esc(item.device)}</div><div class="m-meta-row"><span>🌐 <span class="m-code">${esc(item.source)}</span></span></div></div>`;
+        return `<div class="m-card"><div class="m-card-top"><div class="m-card-title">${esc(item.user)} • ${esc(item.router)}</div><span class="m-badge badge-amber">${esc(item.action)}</span></div><div class="m-card-sub">🕒 ${esc(item.time)} • ${esc(item.object)}</div><div class="m-meta-row"><span class="m-code">${esc(item.command)}</span></div></div>`;
+      }).join("") + loadMoreBtn("alerts", filtered.length);
+    }
+
+    /* ================= 6. ADMIN USERS ================= */
     function renderAdminUsersPage() {
       const container = document.getElementById("admin-users-container");
       const total = adminAccounts.length;
@@ -1028,20 +1139,6 @@
       adminAccounts.splice(idx, 1); renderAdminUsersPage();
       showToast("🗑️ បានលុបគណនី " + acc.username);
       try { await callApi("deleteAdminUser", { token: localStorage.getItem(TOKEN_KEY) || "", username: acc.username }); } catch (err) {}
-    }
-
-    function setAlertTab(type, el) { currentAlertType = type; document.querySelectorAll(".m-pill").forEach(p => p.classList.remove("active")); el.classList.add("active"); renderAlertsPage(); }
-    function renderAlertsPage() {
-      const container = document.getElementById("alerts-list-container");
-      const q = (document.getElementById("search-alerts").value || "").toLowerCase().trim();
-      let list = currentAlertType === "SECURITY" ? (alertsData.securityAlerts || []) : currentAlertType === "ADMIN" ? (alertsData.adminAlerts || []) : (alertsData.configAlerts || []);
-      const filtered = list.filter(it => !q || Object.values(it).join(" ").toLowerCase().includes(q)).slice().reverse();
-      if (!filtered.length) { container.innerHTML = '<div class="m-state">មិនមាន Alert ទេ</div>'; return; }
-      container.innerHTML = filtered.slice(0, 60).map(item => {
-        if (currentAlertType === "SECURITY") return `<div class="m-card"><div class="m-card-top"><div class="m-card-title">${esc(item.router)}</div><span class="m-badge badge-red">${esc(item.reason)}</span></div><div class="m-card-sub">🕒 ${esc(item.time)}</div><div class="m-meta-row"><span>👤 ${esc(item.user)}</span><span>🌐 <span class="m-code">${esc(item.source)}</span></span></div></div>`;
-        if (currentAlertType === "ADMIN") return `<div class="m-card"><div class="m-card-top"><div class="m-card-title">${esc(item.user)} • ${esc(item.router)}</div><span class="m-badge badge-blue">${esc(item.status)}</span></div><div class="m-card-sub">🕒 ${esc(item.time)} • ${esc(item.device)}</div><div class="m-meta-row"><span>🌐 <span class="m-code">${esc(item.source)}</span></span></div></div>`;
-        return `<div class="m-card"><div class="m-card-top"><div class="m-card-title">${esc(item.user)} • ${esc(item.router)}</div><span class="m-badge badge-amber">${esc(item.action)}</span></div><div class="m-card-sub">🕒 ${esc(item.time)} • ${esc(item.object)}</div><div class="m-meta-row"><span class="m-code">${esc(item.command)}</span></div></div>`;
-      }).join("");
     }
   </script>
 </body>
