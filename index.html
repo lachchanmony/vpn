@@ -2,32 +2,33 @@
 <html lang="km">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>VPN Monitoring App</title>
-
-  <!-- ការកំណត់សម្រាប់ iPhone (iOS) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ឈ្មោះ App របស់អ្នក</title>
+  
+  <!-- ភ្ជាប់ទៅកាន់ Manifest សម្រាប់ Android -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#007bff">
+  
+  <!-- ប្រើ icon.png តែមួយសម្រាប់ទាំង Browser និង iPhone (iOS) -->
+  <link rel="icon" type="image/png" href="icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="VPN App">
+  <meta name="apple-mobile-web-app-title" content="ឈ្មោះ App">
   <link rel="apple-touch-icon" href="icon.png">
 
-  <!-- ការកំណត់សម្រាប់ Android / PWA -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0f766e">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="icon.png">
-
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0b1120;
+      background-color: #ffffff;
     }
     iframe {
-      position: fixed;
-      inset: 0;
       width: 100%;
       height: 100%;
       border: none;
@@ -36,10 +37,9 @@
   </style>
 </head>
 <body>
-  <!-- ជំនួសលីងខាងក្រោមដោយលីង /exec របស់ Google Apps Script បង -->
-  <iframe
-    src="https://script.google.com/macros/s/AKfycbyC6joXUyVjpdEJrs-IsHkx_1fcBl71ybhceNK17Eh-CE4Zb79xB-DRrtjPqA_WLmLE/exec"
-    allow="clipboard-read; clipboard-write"
+  <iframe 
+    src="https://script.google.com/macros/s/AKfycbyC6joXUyVjpdEJrs-IsHkx_1fcBl71ybhceNK17Eh-CE4Zb79xB-DRrtjPqA_WLmLE/exec" 
+    allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
     allowfullscreen>
   </iframe>
 </body>
