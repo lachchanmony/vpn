@@ -49,23 +49,34 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; max-width: 100vw;
-      min-height: 100%;
-      background: #040a12; /* ការពារកុំឱ្យលេចពណ៌សនៅគែមក្រោម iPhone */
+   html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      height: 100%;
+      background: var(--bg-page); /* ដាក់តាមពណ៌ផ្ទាំង (មិនមែនខ្មៅរហូតទេ) */
       color: var(--text);
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      transition: background 0.2s, color 0.2s;
+      overflow: hidden; /* បិទកុំឱ្យ body អូសលោតបង្ហាញផ្ទៃខាងក្រោយ */
+      overscroll-behavior: none;
     }
 
     #desktop-view { display: none; width: 100%; height: 100vh; }
     #desktop-view iframe { width: 100%; height: 100%; border: none; display: block; }
 
     #mobile-app {
-      display: none; width: 100%; max-width: 100vw; min-height: 100vh;
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100%;
+      max-width: 100vw;
+      height: 100%;
+      overflow-y: auto; /* អូសបានតែនៅក្នុង #mobile-app */
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: none; /* បិទការអូសលោតឡើង/ចុះលើ iOS/Android */
       padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-      background: var(--bg-page); overflow-x: hidden;
+      background: var(--bg-page);
     }
 
     /* ================= LOGIN SCREEN (ពេញអេក្រង់ គ្មានគែមស) ================= */
