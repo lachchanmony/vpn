@@ -155,6 +155,7 @@
       background: rgba(255, 255, 255, 0.1); color: #f8fafc; display: flex; align-items: center; justify-content: center;
       cursor: pointer; font-size: 15px; flex-shrink: 0;
     }
+    .m-icon-btn.spinning { animation: spin 0.7s linear infinite; pointer-events: none; opacity: 0.7; }
     .m-icon-btn.logout-btn { color: #fda4af; border-color: rgba(244, 63, 94, 0.4); background: rgba(225, 29, 72, 0.18); }
     .m-header-title { font-size: 15px; font-weight: 800; line-height: 1.25; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .m-header-sub { font-size: 11px; color: #5eead4; font-weight: 600; margin-top: 1px; }
@@ -477,7 +478,7 @@
         </div>
         <div class="m-header-actions">
           <button class="m-icon-btn" id="theme-toggle-btn" title="យប់/ថ្ងៃ" onclick="toggleTheme()">🌙</button>
-          <button class="m-icon-btn" title="ផ្ទុកឡើងវិញ" onclick="refreshAllData()">🔄</button>
+          <button class="m-icon-btn" id="refresh-all-btn" title="ផ្ទុកឡើងវិញ" onclick="refreshAllData(this)">🔄</button>
           <button class="m-icon-btn logout-btn" title="ចាកចេញ" onclick="handleMobileLogout()">🚪</button>
         </div>
       </header>
@@ -723,6 +724,7 @@
     let currentAlertType = "SECURITY";
     let currentCaptchaCode = "";
     let needCaptcha = false;
+    let isRefreshingAll = false;
 
     let adminAccounts = [
       { username: "admin", fullName: "System Administrator", role: "Admin", status: "Active", permissions: ["ផ្នែក", "អ្នកប្រើ", "របាយការណ៍", "បញ្ជី VPN", "MikroTik Alerts", "កែបញ្ជី VPN", "Export", "Admin Users"], lastLogin: "Sat Dec 12 2026 16:47:38 GMT+0700" },
@@ -785,7 +787,8 @@
     function showToast(msg) {
       const t = document.getElementById("m-toast");
       t.textContent = msg; t.style.display = "block";
-      setTimeout(() => { t.style.display = "none"; }, 2600);
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => { t.style.display = "none"; }, 2600);
     }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
     function applyTheme(theme) {
@@ -914,21 +917,36 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    async function refreshAllData() {
+    async function refreshAllData(btnEl) {
+      if (isRefreshingAll) return;
+      isRefreshingAll = true;
+      const btn = btnEl || document.getElementById("refresh-all-btn");
+      if (btn) btn.classList.add("spinning");
+
       const token = localStorage.getItem(TOKEN_KEY) || "";
-      const [repRes, lvRes, alRes, admRes] = await Promise.allSettled([
-        callApi("vpnReport", { token }),
-        callApi("listVpn", { token }),
-        callApi("alerts", { token }),
-        callApi("adminUsers", { token })
-      ]);
-      if (repRes.status === "fulfilled" && repRes.value && repRes.value.ok) { vpnReportData = repRes.value.data || []; populateUsersDeptFilter(); }
-      if (lvRes.status === "fulfilled" && lvRes.value && lvRes.value.ok) { listVpnData = lvRes.value.data || { departments: [], items: [] }; populateLvDeptFilter(); }
-      if (alRes.status === "fulfilled" && alRes.value && alRes.value.ok) { alertsData = alRes.value.data || { securityAlerts: [], adminAlerts: [], configAlerts: [], totalCount: 0 }; updateAlertBadge(alertsData.totalCount || 0); }
-      if (admRes.status === "fulfilled" && admRes.value && admRes.value.ok && Array.isArray(admRes.value.data) && admRes.value.data.length) {
-        adminAccounts = admRes.value.data;
+      if (btnEl) showToast("🔄 កំពុងផ្ទុកទិន្នន័យឡើងវិញ...");
+
+      try {
+        const [repRes, lvRes, alRes, admRes] = await Promise.allSettled([
+          callApi("vpnReport", { token }),
+          callApi("listVpn", { token }),
+          callApi("alerts", { token }),
+          callApi("adminUsers", { token })
+        ]);
+        if (repRes.status === "fulfilled" && repRes.value && repRes.value.ok) { vpnReportData = repRes.value.data || []; populateUsersDeptFilter(); }
+        if (lvRes.status === "fulfilled" && lvRes.value && lvRes.value.ok) { listVpnData = lvRes.value.data || { departments: [], items: [] }; populateLvDeptFilter(); }
+        if (alRes.status === "fulfilled" && alRes.value && alRes.value.ok) { alertsData = alRes.value.data || { securityAlerts: [], adminAlerts: [], configAlerts: [], totalCount: 0 }; updateAlertBadge(alertsData.totalCount || 0); }
+        if (admRes.status === "fulfilled" && admRes.value && admRes.value.ok && Array.isArray(admRes.value.data) && admRes.value.data.length) {
+          adminAccounts = admRes.value.data;
+        }
+        renderDeptPage(); renderUsersPage(); renderLogsPage(); renderListVpnPage(); renderAlertsPage(); renderAdminUsersPage();
+        if (btnEl) showToast("✅ បានផ្ទុកទិន្នន័យឡើងវិញរួចរាល់");
+      } catch (err) {
+        if (btnEl) showToast("⚠️ មិនអាចផ្ទុកទិន្នន័យបានទេ");
+      } finally {
+        isRefreshingAll = false;
+        if (btn) btn.classList.remove("spinning");
       }
-      renderDeptPage(); renderUsersPage(); renderLogsPage(); renderListVpnPage(); renderAlertsPage(); renderAdminUsersPage();
     }
 
     /* ================= 1. DEPT (30 per batch) ================= */
