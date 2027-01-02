@@ -52,7 +52,7 @@
     html, body {
       margin: 0; padding: 0; width: 100%; max-width: 100vw;
       min-height: 100%;
-      background: #040a12; /* ការពារកុំឱ្យលេចពណ៌សនៅគែមក្រោម iPhone */
+      background: #040a12;
       color: var(--text);
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
@@ -68,7 +68,7 @@
       background: var(--bg-page); overflow-x: hidden;
     }
 
-    /* ================= LOGIN SCREEN (ពេញអេក្រង់ គ្មានគែមស) ================= */
+    /* ================= LOGIN SCREEN ================= */
     #m-login-screen {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
@@ -243,7 +243,6 @@
 
     .m-section-title { font-size: 13px; font-weight: 800; color: var(--text-2); margin: 4px 2px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-    /* Group Header for Department in List VPN */
     .m-group-header {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       margin: 14px 0 8px; padding: 9px 12px; border-radius: 12px;
@@ -259,7 +258,6 @@
       background: var(--bg-card); padding: 2px 9px; border-radius: 99px; white-space: nowrap;
     }
 
-    /* Load More Button (30 per batch) */
     .m-load-more {
       width: 100%; margin: 8px 0 12px; padding: 12px; border-radius: 12px;
       border: 1.5px dashed var(--primary); background: rgba(13, 148, 136, 0.12);
@@ -326,7 +324,7 @@
     .m-spinner { width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 10px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ================= FOOTER (Pinned strictly flush to bottom edge, reliable tap on iOS) ================= */
+    /* ================= FOOTER ================= */
     .m-bottom-nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -450,7 +448,6 @@
             <label>ពាក្យសម្ងាត់ (Password)</label>
             <div class="m-input-wrap"><span class="m-input-ico">🔒</span><input id="m-password" type="password" required autocomplete="current-password" placeholder="បញ្ចូល Password"><button type="button" class="m-eye-btn" onclick="toggleMobilePass()">👁️</button></div>
           </div>
-          <!-- CAPTCHA BOX (លាក់សិន បង្ហាញតែពេលវាយខុស) -->
           <div class="m-field" id="m-captcha-box" style="display:none;">
             <label>លេខផ្ទៀងផ្ទាត់សុវត្ថិភាព (Security Code)</label>
             <div class="m-captcha-row">
@@ -707,7 +704,7 @@
     let pageLimits = { dept: PAGE_SIZE, users: PAGE_SIZE, logs: PAGE_SIZE, listvpn: PAGE_SIZE, alerts: PAGE_SIZE };
 
     const PAGE_TITLES = {
-      dept: "ផ្នែកប្រើប្រាស់ (Dept)",
+      dept: "ផ្ទាំងផ្នែក (Dept)",
       users: "អ្នកប្រើប្រាស់ (Users)",
       logs: "របាយការណ៍ (Logs)",
       listvpn: "បញ្ជីឈ្មោះ VPN",
@@ -724,6 +721,8 @@
     let currentAlertType = "SECURITY";
     let currentCaptchaCode = "";
     let needCaptcha = false;
+    const CAPTCHA_THRESHOLD = 3;
+    let failedLoginCount = 0;
     let isRefreshingAll = false;
 
     let adminAccounts = [
@@ -736,7 +735,67 @@
 
     applyTheme(localStorage.getItem(THEME_KEY) || "light");
 
-    /* ================= CAPTCHA (បង្ហាញតែពេល Login ខុស) ================= */
+    /* ================= PERMISSIONS ================= */
+    function normalizePerms(raw) {
+      if (Array.isArray(raw)) return raw.map(s => String(s).trim()).filter(Boolean);
+      if (typeof raw === "string") {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed.map(s => String(s).trim()).filter(Boolean);
+        } catch (e) {}
+        return raw.split(",").map(s => s.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
+    function getCurrentUserPerms() {
+      const userObj = JSON.parse(localStorage.getItem(USER_KEY) || "{}");
+      const role = String(userObj.role || "").toLowerCase();
+      const perms = normalizePerms(userObj.permissions);
+      const set = new Set(perms);
+      const isAdmin = role === "admin" || set.has("Admin Users");
+      return { role, set, isAdmin };
+    }
+
+    function hasPerm(permName) {
+      const { role, set, isAdmin } = getCurrentUserPerms();
+      if (permName === "Admin Users") return isAdmin;
+      if (set.size > 0) return isAdmin || set.has(permName);
+      if (permName === "កែបញ្ជី VPN") return isAdmin;
+      return role !== "";
+    }
+
+    function applyUserPermissions() {
+      const tabPermMap = {
+        dept: "ផ្នែក",
+        users: "អ្នកប្រើ",
+        logs: "របាយការណ៍",
+        listvpn: "បញ្ជី VPN",
+        alerts: "MikroTik Alerts",
+        adminUsers: "Admin Users"
+      };
+
+      let firstAllowedTab = null;
+      Object.entries(tabPermMap).forEach(([tab, perm]) => {
+        const allowed = hasPerm(perm);
+        if (!firstAllowedTab && allowed && tab !== "adminUsers") firstAllowedTab = tab;
+        document.querySelectorAll(`.m-drawer-item[data-tab="${tab}"], .m-nav-item[data-tab="${tab}"]`).forEach(el => {
+          el.style.display = allowed ? "" : "none";
+        });
+      });
+
+      const addAdminBtn = document.querySelector("#page-adminUsers .m-btn-add");
+      if (addAdminBtn) addAdminBtn.style.display = hasPerm("Admin Users") ? "" : "none";
+
+      const activePage = document.querySelector(".m-page.active");
+      if (activePage) {
+        const curTab = activePage.id.replace("page-", "");
+        const reqPerm = tabPermMap[curTab];
+        if (reqPerm && !hasPerm(reqPerm) && firstAllowedTab) switchMobileTab(firstAllowedTab);
+      }
+    }
+
+    /* ================= CAPTCHA ================= */
     async function loadCaptcha() {
       const codeEl = document.getElementById("m-captcha-code");
       const inputEl = document.getElementById("m-captcha-input");
@@ -813,7 +872,6 @@
       const safeTotal = Math.max(0, parseInt(total || 0, 10) || 0);
       const rawSeen = localStorage.getItem(key);
 
-      // Device ថ្មីចូលលើកដំបូង៖ កំណត់ baseline ស្មើចំនួនបច្ចុប្បន្ន (មិនបង្ហាញលេខចាស់)
       if (rawSeen === null) {
         localStorage.setItem(key, String(safeTotal));
       }
@@ -858,7 +916,16 @@
       if (!token) return showLoginScreen();
       const userObj = JSON.parse(localStorage.getItem(USER_KEY) || "{}");
       showMainScreen(userObj.username || "User", userObj.role || "");
-      callApi("verify", { token }).then(res => { if (!res || !res.valid) handleMobileLogout(); }).catch(() => {});
+      callApi("verify", { token }).then(res => {
+        if (!res || !res.valid) return handleMobileLogout();
+        const prev = JSON.parse(localStorage.getItem(USER_KEY) || "{}");
+        localStorage.setItem(USER_KEY, JSON.stringify({
+          username: res.username || prev.username || "User",
+          role: res.role || prev.role || "",
+          permissions: res.permissions !== undefined ? res.permissions : (prev.permissions || [])
+        }));
+        showMainScreen(res.username || prev.username || "User", res.role || prev.role || "");
+      }).catch(() => {});
     }
     function showLoginScreen() {
       document.getElementById("m-login-screen").style.display = "flex";
@@ -877,6 +944,7 @@
       document.getElementById("drawer-name").textContent = username;
       document.getElementById("drawer-role").textContent = role || "User";
       document.getElementById("drawer-avatar").textContent = (username || "U").charAt(0).toUpperCase();
+      applyUserPermissions();
       refreshAllData();
     }
     function toggleMobilePass() { const input = document.getElementById("m-password"); input.type = input.type === "password" ? "text" : "password"; }
@@ -888,7 +956,6 @@
       const captcha = (document.getElementById("m-captcha-input").value || "").trim();
       const btn = document.getElementById("m-login-btn"); const errBox = document.getElementById("m-login-err");
 
-      // ពិនិត្យ Captcha តែពេលធ្លាប់វាយខុស (needCaptcha === true)
       if (needCaptcha) {
         if (!currentCaptchaCode) {
           errBox.textContent = "សូមចុច 🔄 ដើម្បីទាញលេខផ្ទៀងផ្ទាត់ពី Server ជាមុនសិន។";
@@ -912,17 +979,24 @@
       try {
         const res = await callApi("login", { username, password, captcha });
         if (res && res.success && res.token) {
+          failedLoginCount = 0;
           needCaptcha = false;
           localStorage.setItem(TOKEN_KEY, res.token);
-          localStorage.setItem(USER_KEY, JSON.stringify({ username: res.username, role: res.role }));
+          localStorage.setItem(USER_KEY, JSON.stringify({
+            username: res.username,
+            role: res.role,
+            permissions: res.permissions || []
+          }));
           showMainScreen(res.username, res.role);
         } else {
-          // ពេល Login ខុស -> បើកប្រអប់ Captcha និងទាញលេខពី Server
-          needCaptcha = true;
-          document.getElementById("m-captcha-box").style.display = "block";
+          failedLoginCount += 1;
+          if (failedLoginCount >= CAPTCHA_THRESHOLD) {
+            needCaptcha = true;
+            document.getElementById("m-captcha-box").style.display = "block";
+            loadCaptcha();
+          }
           errBox.textContent = (res && res.message) || "ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។";
           errBox.style.display = "block";
-          loadCaptcha();
         }
       } catch (err) {
         errBox.textContent = "មិនអាចភ្ជាប់ទៅ Server បានទេ។";
@@ -964,6 +1038,16 @@
         if (alRes.status === "fulfilled" && alRes.value && alRes.value.ok) { alertsData = alRes.value.data || { securityAlerts: [], adminAlerts: [], configAlerts: [], totalCount: 0 }; updateAlertBadge(alertsData.totalCount || 0); }
         if (admRes.status === "fulfilled" && admRes.value && admRes.value.ok && Array.isArray(admRes.value.data) && admRes.value.data.length) {
           adminAccounts = admRes.value.data;
+          const curUser = JSON.parse(localStorage.getItem(USER_KEY) || "{}");
+          const matched = adminAccounts.find(a => String(a.username || "").toLowerCase() === String(curUser.username || "").toLowerCase());
+          if (matched) {
+            localStorage.setItem(USER_KEY, JSON.stringify({
+              username: matched.username,
+              role: matched.role,
+              permissions: matched.permissions || []
+            }));
+            applyUserPermissions();
+          }
         }
         renderDeptPage(); renderUsersPage(); renderLogsPage(); renderListVpnPage(); renderAlertsPage(); renderAdminUsersPage();
         if (btnEl) showToast("✅ បានផ្ទុកទិន្នន័យឡើងវិញរួចរាល់");
@@ -975,7 +1059,7 @@
       }
     }
 
-    /* ================= 1. DEPT (30 per batch) ================= */
+    /* ================= 1. DEPT ================= */
     function renderDeptPage() {
       const container = document.getElementById("dept-list-container");
       if (!vpnReportData.length) { container.innerHTML = '<div class="m-state">មិនមានទិន្នន័យទេ</div>'; return; }
@@ -1023,7 +1107,7 @@
       document.getElementById("dept-modal").classList.add("open");
     }
 
-    /* ================= 2. USERS (30 per batch) ================= */
+    /* ================= 2. USERS ================= */
     function populateUsersDeptFilter() {
       const sel = document.getElementById("filter-users-dept");
       const depts = [...new Set(vpnReportData.map(r => r.dept || "មិនមានផ្នែក"))].sort();
@@ -1052,7 +1136,7 @@
         + loadMoreBtn("users", list.length);
     }
 
-    /* ================= 3. LOGS (30 per batch) ================= */
+    /* ================= 3. LOGS ================= */
     function renderLogsPage() {
       const container = document.getElementById("logs-list-container");
       const q = (document.getElementById("search-logs").value || "").toLowerCase().trim();
@@ -1065,7 +1149,7 @@
         + loadMoreBtn("logs", filtered.length);
     }
 
-    /* ================= 4. LIST VPN (Grouped by Department Header + 30 per batch) ================= */
+    /* ================= 4. LIST VPN ================= */
     function populateLvDeptFilter() {
       const sel = document.getElementById("filter-lv-dept"); const editSel = document.getElementById("edit-dept"); const cur = sel.value || "All";
       const allDepts = [...new Set([...(listVpnData.departments || []), ...((listVpnData.items || []).map(i => i.department || i.dept).filter(Boolean))])].sort();
@@ -1079,6 +1163,7 @@
       const dept = document.getElementById("filter-lv-dept").value;
       const stFilter = document.getElementById("filter-lv-status").value;
       const q = (document.getElementById("search-lv").value || "").toLowerCase().trim();
+      const canEditVpn = hasPerm("កែបញ្ជី VPN");
 
       const items = (listVpnData.items || []).map((it, idx) => ({ ...it, _idx: idx })).filter(item => {
         const dName = item.department || item.dept || "មិនមានផ្នែក";
@@ -1126,7 +1211,7 @@
           <div class="m-meta-row">
             <span>👤 <span class="m-code">${esc(item.username || "-")}</span></span>
             ${item.phone ? `<span>📞 ${esc(item.phone)}</span>` : ""}
-            <button type="button" class="m-btn-edit-inline" onclick="openEditUserModal(${item._idx})">✏️ កែប្រែ</button>
+            ${canEditVpn ? `<button type="button" class="m-btn-edit-inline" onclick="openEditUserModal(${item._idx})">✏️ កែប្រែ</button>` : ""}
           </div>
         </div>`;
       });
@@ -1135,6 +1220,7 @@
     }
 
     function openEditUserModal(idx) {
+      if (!hasPerm("កែបញ្ជី VPN")) return showToast("⛔ គណនីនេះមិនមានសិទ្ធកែបញ្ជី VPN ទេ");
       const item = (listVpnData.items || [])[idx]; if (!item) return;
       document.getElementById("edit-row-index").value = idx;
       document.getElementById("edit-orig-username").value = item.username || "";
@@ -1152,6 +1238,7 @@
 
     async function saveUserEdit(e) {
       e.preventDefault();
+      if (!hasPerm("កែបញ្ជី VPN")) return showToast("⛔ គណនីនេះមិនមានសិទ្ធកែបញ្ជី VPN ទេ");
       const idx = parseInt(document.getElementById("edit-row-index").value, 10);
       const btn = document.getElementById("edit-save-btn");
       const payload = {
@@ -1175,7 +1262,7 @@
       finally { btn.disabled = false; btn.textContent = "💾 រក្សាទុកការកែប្រែ (Save)"; }
     }
 
-    /* ================= 5. ALERTS (30 per batch) ================= */
+    /* ================= 5. ALERTS ================= */
     function setAlertTab(type, el) {
       currentAlertType = type;
       pageLimits.alerts = PAGE_SIZE;
@@ -1201,6 +1288,7 @@
     /* ================= 6. ADMIN USERS ================= */
     function renderAdminUsersPage() {
       const container = document.getElementById("admin-users-container");
+      const canManageAdmin = hasPerm("Admin Users");
       const total = adminAccounts.length;
       const activeCnt = adminAccounts.filter(a => (a.status || "").toLowerCase() === "active").length;
       const adminCnt = adminAccounts.filter(a => (a.role || "").toLowerCase() === "admin").length;
@@ -1215,7 +1303,7 @@
         const bg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
         const roleCls = (acc.role || "").toLowerCase() === "admin" ? "badge-blue" : "badge-slate";
         const stCls = (acc.status || "").toLowerCase() === "active" ? "badge-green" : "badge-red";
-        const permsHtml = (acc.permissions || []).map(p => `<span class="m-perm-chip">${esc(p)}</span>`).join("");
+        const permsHtml = normalizePerms(acc.permissions).map(p => `<span class="m-perm-chip">${esc(p)}</span>`).join("");
         return `
           <div class="m-card" style="cursor:default;">
             <div class="m-card-top">
@@ -1234,14 +1322,15 @@
             <div class="m-perm-wrap">${permsHtml}</div>
             <div class="m-meta-row">
               <span style="font-size:10.5px;color:var(--muted);">🕒 ${esc(acc.lastLogin || "មិនទាន់ចូល")}</span>
-              <button type="button" class="m-btn-edit-inline" onclick="openAdminUserModal(${idx})">✏️ កែប្រែ</button>
-              ${acc.username !== "admin" ? `<button type="button" class="m-btn-del-inline" onclick="deleteAdminUser(${idx})">🗑️ លុប</button>` : ""}
+              ${canManageAdmin ? `<button type="button" class="m-btn-edit-inline" onclick="openAdminUserModal(${idx})">✏️ កែប្រែ</button>` : ""}
+              ${canManageAdmin && acc.username !== "admin" ? `<button type="button" class="m-btn-del-inline" onclick="deleteAdminUser(${idx})">🗑️ លុប</button>` : ""}
             </div>
           </div>`;
       }).join("");
     }
 
     function openAdminUserModal(idx) {
+      if (!hasPerm("Admin Users")) return showToast("⛔ គណនីនេះមិនមានសិទ្ធគ្រប់គ្រងគណនីទេ");
       const isNew = idx < 0;
       const acc = isNew ? { username: "", fullName: "", role: "Viewer", status: "Active", permissions: ["ផ្នែក", "អ្នកប្រើ", "របាយការណ៍", "បញ្ជី VPN", "MikroTik Alerts"] } : adminAccounts[idx];
       document.getElementById("adm-idx").value = idx;
@@ -1252,7 +1341,7 @@
       document.getElementById("adm-password").value = "";
       document.getElementById("adm-role").value = acc.role || "Viewer";
       document.getElementById("adm-status").value = acc.status || "Active";
-      const curPerms = new Set(acc.permissions || []);
+      const curPerms = new Set(normalizePerms(acc.permissions));
       document.getElementById("adm-perm-grid").innerHTML = ALL_PERMS.map(p => `
         <label class="m-perm-check">
           <input type="checkbox" value="${esc(p)}" ${curPerms.has(p) ? "checked" : ""}>
@@ -1264,6 +1353,7 @@
 
     async function saveAdminAccount(e) {
       e.preventDefault();
+      if (!hasPerm("Admin Users")) return showToast("⛔ គណនីនេះមិនមានសិទ្ធគ្រប់គ្រងគណនីទេ");
       const idx = parseInt(document.getElementById("adm-idx").value, 10);
       const perms = [...document.querySelectorAll("#adm-perm-grid input:checked")].map(el => el.value);
       const item = {
@@ -1291,6 +1381,7 @@
     }
 
     async function deleteAdminUser(idx) {
+      if (!hasPerm("Admin Users")) return showToast("⛔ គណនីនេះមិនមានសិទ្ធលុបគណនីទេ");
       const acc = adminAccounts[idx]; if (!acc) return;
       if (!confirm(`តើអ្នកពិតជាចង់លុបគណនី "${acc.username}" មែនទេ?`)) return;
       adminAccounts.splice(idx, 1); renderAdminUsersPage();
